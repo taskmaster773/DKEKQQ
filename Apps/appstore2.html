@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SYNI V4</title>
+<title>SYNI V$</title>
 <style>
 :root{--accent:#ffffff;--bd:rgba(255,255,255,.12);--mut:#9598a3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -27,6 +27,7 @@ svg{display:block;flex-shrink:0}
 .glbg{position:absolute;inset:-30px;filter:blur(30px) brightness(.55);opacity:.4;transition:background .5s;pointer-events:none;mix-blend-mode:screen}
 .gl:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(3,4,7,.78) 10%,transparent 58%);pointer-events:none}
 .gltop,.glhero,.glrow,.glgrid{position:relative;z-index:1}
+.glbody{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:1}
 .gltop{display:flex;align-items:center;gap:16px;padding:16px 26px;flex-shrink:0}
 .brand{font-weight:800;letter-spacing:1px;font-size:18px;margin-right:6px;display:flex;align-items:center;gap:8px}
 .gltabs span{margin-right:18px;cursor:pointer;color:var(--mut);font-weight:600;padding-bottom:4px;border-bottom:2px solid transparent}
@@ -88,7 +89,6 @@ svg{display:block;flex-shrink:0}
    mode:'direct' only for normal websites. jsDelivr / raw.githubusercontent links render properly. ▼▼ */
 const GAME_LIBRARY=[
   {title:'Syni-OS',url:'https://cdn.jsdelivr.net/gh/taskmaster773/syni1@main/index.html',desc:'Open this for original syni!'},
-  { title: "Claude", url: "https://cdn.jsdelivr.net/gh/taskmaster773/axiom@main/claude.html", image: "https://cdn.jsdelivr.net/gh/taskmaster773/axiom@main/OIP.jpg" },
   { title: "The Deadseat", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/395.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/384.jpg" },
   { title: "Fireboy & Watergirl: Forest Temple", url: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor@master/games/385.html", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/385.jpg" },
   { title: "Deltatraveler", url: "https://script.google.com/macros/s/AKfycbx137PRDh0Of0SDaXqu2fKaJ8Ht8Os5Nabi3xeIWYs_dCA0jP4SKRjQ9P9nC1xeruWK/exec?game=388", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/386.jpg" },
@@ -416,8 +416,6 @@ const GAME_LIBRARY=[
   { title: "Thorns and Balloons", url: "https://noahsamazingtutoringhelp.github.io/ScienceStudyBuddy/", image: "https://cdn.jsdelivr.net/gh/NoahsAmazingTutoringHelp/Noahs-Calculus-Tutor/images/144.jpg" },
   { title: "Minecraft", url: "https://cdn.jsdelivr.net/gh/taskmaster773/friendly-adventure@main/minecraft.html", image: "https://cdn.jsdelivr.net/gh/taskmaster773/friendly-adventure@main/minecraft.jpg" },
 ];
-
-
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
