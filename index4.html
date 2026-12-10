@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Figure OS</title>
+    <script>
+    /* Keep the page cloaked: never let history rewrite the visible URL. */
+    (function () {
+        try {
+            var hp = history.pushState, hr = history.replaceState;
+            history.pushState = function (s, t) { try { return hp.call(history, s, t || ''); } catch (e) {} };
+            history.replaceState = function (s, t) { try { return hr.call(history, s, t || ''); } catch (e) {} };
+        } catch (e) {}
+    })();
+    </script>
     <link rel="icon" type="image/png" href="https://base-figure.figure-softwares.workers.dev/Videos/Figure.PNG">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7933,7 +7943,7 @@ document.addEventListener('keydown', function(e) {
         setTimeout(function(){ enterCount = 0; }, 500);
     }
     if(e.key && sysConfig.panicKey && e.key.toLowerCase() === sysConfig.panicKey.toLowerCase()) {
-        window.location.href = "https://google.com";
+        /* top navigation disabled to stay in about:blank */;
     }
 });
 
@@ -8654,7 +8664,7 @@ function Hubertsetupiframekeylistenernn(iframeEl, winId) {
                             window.parent.Huberttriggerassistantnn();
                         }
                         if (e.key && sysConfig.panicKey && e.key.toLowerCase() === sysConfig.panicKey.toLowerCase()) {
-                            window.parent.location.href = "https://google.com";
+                            /* top navigation disabled to stay in about:blank */;
                         }
                     });
                 }
