@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syni Music</title>
+<style>
+:root{--accent:#ffffff;--bd:rgba(255,255,255,.1);--mut:#8b8e99;--tx:#e8e9ee}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#030407;color:var(--tx);font:14px/1.4 Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit}
+svg{display:block;flex-shrink:0}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+.head{display:flex;align-items:center;gap:12px;padding:16px 18px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.3px}
+.logo svg{color:var(--accent)}
+.mtop{display:flex;gap:8px;align-items:center;padding:4px 18px 12px;flex-shrink:0}
+.msearchwrap{flex:1;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1px solid var(--bd);border-radius:24px;padding:0 16px;color:var(--mut)}
+.msearchwrap:focus-within{border-color:var(--accent)}
+.msearch{flex:1;background:none;border:none;outline:none;color:var(--tx);font:inherit;padding:11px 0;font-size:15px}
+.btn{background:rgba(255,255,255,.08);border:1px solid var(--bd);padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.15)}
+.ib{width:36px;height:36px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;color:#d6d8df}
+.ib:hover{background:rgba(255,255,255,.1)}.ib.on{color:var(--accent)}.ib svg{width:18px;height:18px}
+.mresults{flex:1;overflow:auto;padding:4px 10px 10px}
+.mrhead{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:10px 12px 6px}
+.mrow{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:12px;cursor:pointer}
+.mrow:hover{background:rgba(255,255,255,.06)}.mrow.playing{background:rgba(122,162,255,.14)}
+.mthumb{width:50px;height:50px;border-radius:9px;background:rgba(255,255,255,.07);background-size:cover;background-position:center;display:grid;place-items:center;color:var(--mut);flex-shrink:0;position:relative}
+.mthb{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);border-radius:9px;opacity:0;color:#fff}
+.mrow:hover .mthb{opacity:1}.mrow.playing .mthb{opacity:1;color:var(--accent)}
+.minfo{flex:1;min-width:0}.mtt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mta{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdur{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;flex-shrink:0}
+.cempty{margin:48px auto;text-align:center;color:var(--mut);max-width:360px;line-height:1.6}
+.small{font-size:12px}
+.mbar{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid var(--bd);flex-shrink:0;background:rgba(5,6,10,.55);backdrop-filter:blur(14px)}
+.mbinfo{display:flex;align-items:center;gap:12px;width:28%;min-width:0}
+.mcover{width:56px;height:56px;border-radius:10px;background:rgba(255,255,255,.06);background-size:cover;background-position:center;flex-shrink:0;position:relative;overflow:hidden}
+.mcover .viz{position:absolute;inset:0;width:100%;height:100%}.mcover.hasart .viz{display:none}
+.mbt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mba{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.mbtns{display:flex;align-items:center;gap:10px}
+.mbtns .big{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#06070a}.mbtns .big svg{width:21px;height:21px}
+.mseek{display:flex;align-items:center;gap:8px;width:100%;max-width:460px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mseek input{flex:1}
+.mvol{display:flex;align-items:center;gap:8px;width:28%;justify-content:flex-end;color:var(--mut)}
+.mvol input{width:96px}
+input[type=range]{accent-color:var(--accent)}
+#toasts{position:fixed;top:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(24,25,30,.95);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;max-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s;backdrop-filter:blur(18px)}
+.toast b{display:block}.toast span{color:var(--mut);font-size:12px}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}}
+@media(max-width:640px){.mbinfo,.mvol{width:auto}.mba,.mdur{display:none}.mvol input{width:60px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="toasts"></div>
+<div class="app">
+  <div class="head"><div class="logo"><span id="logoSlot"></span>Syni Music</div></div>
+  <div class="mtop">
+    <div class="msearchwrap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg><input class="msearch" placeholder="Search Audius for songs or artists" spellcheck="false"></div>
+    <button class="btn mtrend">Trending</button>
+    <button class="ib madd" title="Add a file from this device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <input type="file" accept="audio/*" multiple hidden>
+  </div>
+  <div class="mresults"><div class="cempty">Loading trending songs…</div></div>
+  <div class="mbar">
+    <div class="mbinfo"><div class="mcover"><canvas class="viz"></canvas></div><div style="min-width:0"><div class="mbt">Nothing playing</div><div class="mba"></div></div></div>
+    <div class="mbmid">
+      <div class="mbtns">
+        <button class="ib sh" title="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+        <button class="ib pv" title="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/><path d="M5 19V5"/></svg></button>
+        <button class="ib big pl" title="Play / Pause"></button>
+        <button class="ib nx" title="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+        <button class="ib rp" title="Repeat one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+      </div>
+      <div class="mseek"><span class="ct">0:00</span><input type="range" class="sk" min="0" max="1000" value="0"><span class="du">0:00</span></div>
+    </div>
+    <div class="mvol"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><input type="range" class="vl" min="0" max="1" step=".01"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=n=>Math.floor(Math.random()*n);
+const store={get(k,d){try{const v=localStorage.getItem('synimusic.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synimusic.'+k,JSON.stringify(v))}catch(e){}}};
+/* ▼▼ Paste your logo image link between the quotes. Leave empty for the default triangle. ▼▼ */
+const LOGO_URL='https://cdn.jsdelivr.net/gh/taskmaster773/axiom@main/Minimalist%20Three-Square%20Geometric%20Logo.png';
+$('#logoSlot').innerHTML=LOGO_URL?'<img src="'+LOGO_URL.replace(/"/g,'%22')+'" alt="" style="width:24px;height:24px;border-radius:5px;object-fit:cover;display:block">':'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M12 10l3.6 6.5H8.4z"/></svg>';
+const svgIcon={play:'<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',pause:'<rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/>',music:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 16V8l6-1.5v8"/><circle cx="8.5" cy="16" r="1.6"/><circle cx="14.5" cy="14.5" r="1.6"/>'};
+const svg=(n,s=16)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+svgIcon[n]+'</svg>';
+function toast(title,msg){const t=document.createElement('div');t.className='toast';t.innerHTML='<b>'+esc(title)+'</b>'+(msg?'<span>'+esc(msg)+'</span>':'');$('#toasts').append(t);setTimeout(()=>{t.style.opacity=0;t.style.transition='.3s';setTimeout(()=>t.remove(),300)},3400)}
+
+/* ---------- star sky ---------- */
+(function(){const cv=$('#sky'),cx=cv.getContext('2d');let W,H,st=[],met=[],last=performance.now();
+  function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);st=[];const n=Math.round(W*H/1500);for(let i=0;i<n;i++){const z=Math.pow(Math.random(),2.3);st.push({x:Math.random()*W,y:Math.random()*H,z,r:.3+z*1.7,a:.3+z*.7,p:Math.random()*6.28,s:.4+Math.random()*1.8,c:Math.random()<.15?'205,218,255':Math.random()<.1?'255,228,205':'255,255,255'})}}
+  function frame(now){const dt=Math.min(50,now-last)/16.67;last=now;const t=now/1000;cx.globalAlpha=1;cx.fillStyle='#030407';cx.fillRect(0,0,W,H);
+    for(const s of st){s.x-=(.02+s.z*.1)*dt;if(s.x<-3)s.x+=W+6;cx.globalAlpha=s.a*(.58+.42*Math.sin(t*s.s+s.p));cx.fillStyle='rgb('+s.c+')';if(s.r<1)cx.fillRect(s.x,s.y,s.r*1.3,s.r*1.3);else{cx.beginPath();cx.arc(s.x,s.y,s.r*.75,0,6.283);cx.fill()}}
+    if(met.length<1&&Math.random()<.0025*dt){const ang=.3+Math.random()*.4,sp=10+Math.random()*7;met.push({x:W*(.3+Math.random()*.7),y:Math.random()*H*.4,vx:-Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:1})}
+    cx.globalAlpha=1;cx.lineCap='round';met=met.filter(m=>{m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=.02*dt;if(m.life<=0)return false;const tx=m.x-m.vx*8,ty=m.y-m.vy*8,g=cx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,'rgba(255,255,255,'+m.life+')');g.addColorStop(1,'rgba(160,190,255,0)');cx.strokeStyle=g;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(tx,ty);cx.stroke();return true});
+    requestAnimationFrame(frame)}
+  addEventListener('resize',rs);rs();requestAnimationFrame(frame)})();
+
+/* ---------- music player (Audius) ---------- */
+(function(){
+  const audio=new Audio();audio.volume=store.get('vol',.9);
+  let results=[],queue=[],qi=-1,shuffle=false,repeat=store.get('repeat',false),raf=0,tok=0,searchT=0;
+  const res=$('.mresults'),si=$('.msearch'),sk=$('.sk'),fin=$('input[type=file]'),cv=$('.viz'),cx=cv.getContext('2d');
+  const fmt=s=>isFinite(s)&&s>=0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+  $('.vl').value=audio.volume;$('.rp').classList.toggle('on',repeat);$('.pl').innerHTML=svg('play',21);
+
+  let HOSTS=null;
+  async function hosts(){if(HOSTS&&HOSTS.length)return HOSTS;const r=await fetch('https://api.audius.co');const j=await r.json();HOSTS=(j.data||[]).slice(0,6);if(!HOSTS.length)throw new Error('No Audius servers');return HOSTS}
+  async function aud(path){const hs=await hosts();let err;for(const h of hs){try{const sep=path.includes('?')?'&':'?';const r=await fetch(h+path+sep+'app_name=Syni');if(!r.ok){err=new Error('HTTP '+r.status);continue}return await r.json()}catch(e){err=e}}throw err||new Error('All Audius servers failed')}
+  const streamUrl=id=>(HOSTS&&HOSTS[0]||'https://discoveryprovider.audius.co')+'/v1/tracks/'+id+'/stream?app_name=Syni';
+  const artOf=t=>{const a=t.artwork||{};return a['480x480']||a['150x150']||a['1000x1000']||''};
+  const norm=t=>({id:t.id,title:t.title||'Untitled',artist:(t.user&&t.user.name)||(t.user&&t.user.handle)||'Unknown artist',art:artOf(t),dur:t.duration||0});
+
+  function renderResults(label){res.scrollTop=0;
+    if(!results.length){res.innerHTML='<div class="cempty">'+esc(label||'No songs found.')+'</div>';return}
+    res.innerHTML=(label?'<div class="mrhead">'+esc(label)+'</div>':'')+results.map((t,i)=>'<div class="mrow'+(queue===results&&i===qi?' playing':'')+'" data-i="'+i+'"><div class="mthumb" style="'+(t.art?'background-image:url(&quot;'+esc(t.art)+'&quot;)':'')+'">'+(t.art?'':svg('music'))+'<span class="mthb">'+svg('play',14)+'</span></div><div class="minfo"><div class="mtt">'+esc(t.title)+'</div><div class="mta">'+esc(t.artist)+'</div></div><div class="mdur">'+fmt(t.dur)+'</div></div>').join('');
+    $$('.mrow').forEach(r=>r.onclick=()=>{queue=results;play(+r.dataset.i)})}
+
+  async function trending(){const my=++tok;res.innerHTML='<div class="cempty">Loading trending songs…</div>';
+    try{const j=await aud('/v1/tracks/trending?limit=40');if(my!==tok)return;results=(j.data||[]).map(norm);renderResults('Trending on Audius')}
+    catch(e){if(my!==tok)return;res.innerHTML='<div class="cempty">Couldn\'t reach Audius.<br><span class="small">'+esc(e.message)+'</span><br><button class="btn mretry" style="margin-top:12px">Try again</button></div>';const b=$('.mretry');if(b)b.onclick=trending}}
+  async function search(term){const my=++tok;res.innerHTML='<div class="cempty">Searching…</div>';
+    try{const j=await aud('/v1/tracks/search?query='+encodeURIComponent(term)+'&limit=40');if(my!==tok)return;results=(j.data||[]).map(norm);renderResults(results.length?'Results for “'+term+'”':'No songs found for “'+term+'”.')}
+    catch(e){if(my!==tok)return;res.innerHTML='<div class="cempty">Search failed.<br><span class="small">'+esc(e.message)+'</span></div>'}}
+
+  function paint(){const t=queue[qi];$('.mbt').textContent=t?t.title:'Nothing playing';$('.mba').textContent=t?t.artist:'';
+    const cov=$('.mcover');if(t&&t.art){cov.style.backgroundImage='url("'+t.art.replace(/"/g,'%22')+'")';cov.classList.add('hasart')}else{cov.style.backgroundImage='';cov.classList.remove('hasart')}
+    $('.pl').innerHTML=svg(audio.paused?'play':'pause',21);$('.sh').classList.toggle('on',shuffle);$('.rp').classList.toggle('on',repeat);
+    document.title=t&&!audio.paused?t.title+' — Syni Music':'Syni Music';
+    $$('.mrow').forEach(r=>r.classList.toggle('playing',queue===results&&+r.dataset.i===qi))}
+  async function play(i){if(i!=null)qi=i;const t=queue[qi];if(!t)return;const my=++tok;if(t.src===undefined)t.src=streamUrl(t.id);audio.src=t.src;
+    try{await audio.play()}catch(e){if(my===tok)toast('Couldn\'t play that track',t.title)}paint();
+    if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'480x480',type:'image/jpeg'}]:[]})}catch(e){}}}
+  const toggle=()=>{if(qi<0&&results.length){queue=results;play(0);return}if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
+  const next=()=>{if(!queue.length)return;if(shuffle&&queue.length>1){let n;do{n=rand(queue.length)}while(n===qi);play(n)}else play((qi+1)%queue.length)};
+  const prev=()=>{if(audio.currentTime>3){audio.currentTime=0;return}if(queue.length)play((qi-1+queue.length)%queue.length)};
+
+  $('.pl').onclick=toggle;$('.nx').onclick=next;$('.pv').onclick=prev;
+  $('.sh').onclick=()=>{shuffle=!shuffle;paint()};
+  $('.rp').onclick=()=>{repeat=!repeat;store.set('repeat',repeat);paint()};
+  $('.vl').oninput=e=>{audio.volume=+e.target.value;store.set('vol',audio.volume)};
+  sk.oninput=()=>{if(audio.duration)audio.currentTime=sk.value/1000*audio.duration};
+  audio.ontimeupdate=()=>{$('.ct').textContent=fmt(audio.currentTime);$('.du').textContent=fmt(audio.duration);if(audio.duration&&document.activeElement!==sk)sk.value=audio.currentTime/audio.duration*1000};
+  audio.onended=()=>{if(!isFinite(audio.duration)||audio.duration<1)return;if(repeat){audio.currentTime=0;audio.play().catch(()=>{})}else next()};
+  audio.onplay=audio.onpause=paint;
+  audio.onerror=()=>{if(audio.src)toast('Couldn\'t play that track','It may be unavailable on Audius')};
+  if('mediaSession' in navigator){try{const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',toggle);ms.setActionHandler('nexttrack',next);ms.setActionHandler('previoustrack',prev)}catch(e){}}
+
+  si.oninput=()=>{clearTimeout(searchT);const v=si.value.trim();if(!v){searchT=setTimeout(trending,10);return}searchT=setTimeout(()=>search(v),450)};
+  si.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(searchT);const v=si.value.trim();v?search(v):trending()}};
+  $('.mtrend').onclick=()=>{si.value='';trending()};
+  $('.madd').onclick=()=>fin.click();
+  fin.onchange=()=>{const added=[...fin.files].map(f=>({id:'f'+Math.random().toString(36).slice(2),title:f.name.replace(/\.[^.]+$/,''),artist:'From this device',art:'',dur:0,src:URL.createObjectURL(f),own:true}));fin.value='';if(!added.length)return;results=added;renderResults('Your files');queue=results;play(0)};
+
+  function draw(){raf=requestAnimationFrame(draw);const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w||!h)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);
+    if($('.mcover').classList.contains('hasart'))return;const ac=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),t=performance.now()/1000,playing=!audio.paused&&qi>=0,bars=5,bw=w/(bars*2);cx.fillStyle=ac;
+    for(let i=0;i<bars;i++){const e=playing?(.35+.65*Math.abs(Math.sin(t*3+i*1.3))):.18,bh=h*.6*e;cx.globalAlpha=.5+.5*e;cx.beginPath();const x=bw*(i*2+1);cx.roundRect?cx.roundRect(x-bw*.35,(h-bh)/2,bw*.7,bh,bw*.35):cx.rect(x-bw*.35,(h-bh)/2,bw*.7,bh);cx.fill()}cx.globalAlpha=1}
+  draw();
+  addEventListener('keydown',e=>{if(e.target===si)return;if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key==='/'){e.preventDefault();si.focus()}});
+  trending();setTimeout(()=>si.focus(),60);
+})();
+</script>
+</body>
+</html>
