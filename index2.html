@@ -11911,18 +11911,19 @@ window.FOSLock = (function() {
                 document.body.appendChild(s);
             }
             runText('figure-dock-boot');
-            // load marked, then start the OS engine
+            // load marked, then start the OS engine, then fire the init event
+            // (script.js initializes inside a DOMContentLoaded handler, which has
+            //  already fired by the time we inject it, so we re-dispatch it)
             var m = document.createElement('script');
             m.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
-            m.onload = m.onerror = function () { runText('figure-os-engine'); };
+            m.onload = m.onerror = function () {
+                runText('figure-os-engine');
+                try { document.dispatchEvent(new Event('DOMContentLoaded')); } catch (e) {}
+            };
             document.body.appendChild(m);
         };
-        // Returning users boot straight to the OS.
-        try {
-            var raw = localStorage.getItem('figure_os_step1_v8');
-            var s2 = raw ? JSON.parse(raw) : null;
-            if (s2 && s2.setupCompleted === true) window.__bootOS();
-        } catch (e) {}
+        // Setup always shows first on load (no auto-skip — htmlshare shares storage
+        // across pages, so a stale "completed" flag must not bypass setup).
     })();
     </script>
 </body>
