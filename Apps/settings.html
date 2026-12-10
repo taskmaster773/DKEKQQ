@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<style>
+:root{--bd:rgba(255,255,255,.12);--mut:#9598a3;--card:rgba(255,255,255,.04)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit}
+svg{display:block;flex-shrink:0}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;height:100%;overflow:auto;max-width:640px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.6px;margin-bottom:22px}
+.group{margin-bottom:26px}
+.glabel{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin:0 6px 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.row+.row{border-top:1px solid var(--bd)}
+.row .t{flex:1;min-width:0}
+.row .t .n{font-weight:600}
+.row .t .d{font-size:12.5px;color:var(--mut);margin-top:2px}
+.icon{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;flex-shrink:0;color:#fff}
+.icon svg{width:17px;height:17px}
+
+/* white switch */
+.sw{position:relative;width:46px;height:28px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:rgba(255,255,255,.18);border-radius:28px;cursor:pointer;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw input:checked+span{background:#fff}
+.sw input:checked+span:before{transform:translateX(18px);background:#000}
+
+.btn{background:#fff;color:#000;border:none;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(.9)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}
+.ibtn{width:34px;height:34px;border-radius:8px;border:none;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ibtn:hover{background:rgba(255,255,255,.2)}.ibtn svg{width:16px;height:16px}
+.inp{background:rgba(0,0,0,.4);border:1px solid var(--bd);color:#fff;border-radius:10px;padding:10px 13px;font:inherit;outline:none}
+.inp:focus{border-color:#fff}
+
+/* reminders */
+.remadd{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--bd);flex-wrap:wrap}
+.remadd .rtext{flex:1;min-width:140px}
+.rempty{padding:16px;color:var(--mut);text-align:center;font-size:13px}
+.remrow{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.remrow+.remrow,.remadd{border-top:1px solid var(--bd)}
+.remrow .rt{flex:1;min-width:0}.remrow .rt .rn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.remrow .rt .rw{font-size:12px;color:var(--mut)}
+.remrow.done .rn{text-decoration:line-through;color:var(--mut)}
+
+/* credits bar */
+.creditbar{display:flex;align-items:center;gap:14px;padding:16px;cursor:pointer}
+.creditbar:hover{background:rgba(255,255,255,.04)}
+.creditbar .chev{color:var(--mut)}
+#credits{position:fixed;inset:0;z-index:30;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#credits.show{display:flex}
+.count{font-size:clamp(90px,28vw,220px);font-weight:200;line-height:1}
+.count.flip{animation:flip .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{0%{opacity:0;transform:perspective(600px) rotateX(-90deg) scale(.8)}35%{opacity:1;transform:perspective(600px) rotateX(0) scale(1.05)}100%{opacity:1;transform:perspective(600px) rotateX(0) scale(1)}}
+.revealing{font-size:clamp(16px,4vw,24px);color:var(--mut);letter-spacing:.5px;height:30px}
+.reveal{display:none;flex-direction:column;align-items:center;gap:6px;animation:rise .7s ease-out}
+.reveal.show{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.reveal .role{font-size:13px;text-transform:uppercase;letter-spacing:.18em;color:var(--mut)}
+.reveal .name{font-size:clamp(34px,9vw,64px);font-weight:800;letter-spacing:-1px}
+.reveal .logo{width:66px;height:66px;border-radius:18px;background:linear-gradient(160deg,#fff,#c2c4cc);display:grid;place-items:center;margin-bottom:14px;box-shadow:0 12px 40px rgba(255,255,255,.18)}
+.reveal .logo svg{width:36px;height:36px;color:#000}
+#credits .close{position:absolute;top:18px;right:20px;background:rgba(255,255,255,.1);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:none}
+#credits.done .close{display:block}
+#toasts{position:fixed;top:14px;right:14px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(26,27,32,.96);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast b{display:block}.toast span{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="toasts"></div>
+<div class="wrap">
+  <h1>Settings</h1>
+
+  <div class="group">
+    <div class="glabel">Notifications</div>
+    <div class="card">
+      <div class="row"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="t"><div class="n">Mute all notifications</div><div class="d">Silence every alert from the system and apps</div></div><label class="sw"><input type="checkbox" data-k="muteAll"><span></span></label></div>
+      <div class="row"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg></div><div class="t"><div class="n">Mute notification sounds</div><div class="d">Show alerts, but stay silent</div></div><label class="sw"><input type="checkbox" data-k="muteSound"><span></span></label></div>
+      <div class="row"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div><div class="t"><div class="n">Do Not Disturb</div><div class="d">Hold all notifications until you turn this off</div></div><label class="sw"><input type="checkbox" data-k="dnd"><span></span></label></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="glabel">Reminders</div>
+    <div class="card">
+      <div class="remlist"></div>
+      <div class="remadd"><input class="inp rtext" placeholder="Remind me to…" maxlength="80"><input class="inp rtime" type="datetime-local"><button class="btn radd">Add</button></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="glabel">About</div>
+    <div class="card">
+      <div class="creditbar" id="openCredits"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.3 2.3 7.3L12 16.9 5.7 21l2.3-7.3-6-4.3h7.6z"/></svg></div><div class="t"><div class="n">Credits</div><div class="d">Tap to reveal the developers</div></div><div class="chev">›</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="credits">
+  <button class="close" id="closeCredits">✕</button>
+  <div class="count" id="countNum"></div>
+  <div class="revealing" id="revealingTxt"></div>
+  <div class="reveal" id="revealBox">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M12 10l3.6 6.5H8.4z"/></svg></div>
+    <div class="role">Owner</div>
+    <div class="name">George Rodriguez</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('synisettings.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synisettings.'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t,m){const e=document.createElement('div');e.className='toast';e.innerHTML='<b>'+esc(t)+'</b>'+(m?'<span>'+esc(m)+'</span>':'');$('#toasts').append(e);setTimeout(()=>{e.style.opacity=0;e.style.transition='.3s';setTimeout(()=>e.remove(),300)},3200)}
+
+/* ---------- notification toggles ---------- */
+const prefs=store.get('prefs',{muteAll:false,muteSound:false,dnd:false});
+$$('[data-k]').forEach(inp=>{inp.checked=!!prefs[inp.dataset.k];inp.onchange=()=>{prefs[inp.dataset.k]=inp.checked;store.set('prefs',prefs);
+  try{window.parent&&window.parent!==window&&window.parent.postMessage({syniSettings:1,prefs},'*')}catch(e){}
+  toast(inp.checked?'Turned on':'Turned off',({muteAll:'Mute all notifications',muteSound:'Mute sounds',dnd:'Do Not Disturb'})[inp.dataset.k])}});
+
+/* ---------- reminders ---------- */
+let reminders=store.get('reminders',[]);const timers={};
+function fmtWhen(ts){if(!ts)return'No time set';const d=new Date(ts),now=Date.now();const day=d.toLocaleDateString([],{month:'short',day:'numeric'}),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return (ts<now?'Was ':'')+day+' · '+tm}
+function schedule(r){if(timers[r.id]){clearTimeout(timers[r.id]);delete timers[r.id]}if(!r.when||r.done)return;const delay=r.when-Date.now();if(delay<=0||delay>2147483647)return;
+  timers[r.id]=setTimeout(()=>{fire(r)},delay)}
+function fire(r){r.done=true;save();renderReminders();if(!prefs.muteAll&&!prefs.dnd){toast('Reminder',r.text);
+  if('Notification' in window&&Notification.permission==='granted')try{new Notification('Reminder',{body:r.text})}catch(e){}}}
+function save(){store.set('reminders',reminders)}
+function renderReminders(){const list=$('.remlist');if(!reminders.length){list.innerHTML='<div class="rempty">No reminders yet.</div>';return}
+  list.innerHTML=reminders.map(r=>'<div class="remrow'+(r.done?' done':'')+'" data-id="'+r.id+'"><label class="sw" style="width:40px;height:24px"><input type="checkbox" class="rdone"'+(r.done?' checked':'')+'><span></span></label><div class="rt"><div class="rn">'+esc(r.text)+'</div><div class="rw">'+esc(fmtWhen(r.when))+'</div></div><button class="ibtn rdel" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2"/></svg></button></div>').join('');
+  $$('.remrow .rdone',list).forEach(c=>c.onchange=()=>{const r=reminders.find(x=>x.id===c.closest('.remrow').dataset.id);if(r){r.done=c.checked;save();renderReminders();schedule(r)}});
+  $$('.remrow .rdel',list).forEach(b=>b.onclick=()=>{const id=b.closest('.remrow').dataset.id;if(timers[id]){clearTimeout(timers[id]);delete timers[id]}reminders=reminders.filter(x=>x.id!==id);save();renderReminders()})}
+$('.radd').onclick=()=>{const text=$('.rtext').value.trim();if(!text)return toast('Type a reminder');const tv=$('.rtime').value;const when=tv?new Date(tv).getTime():0;
+  const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,when,done:false};reminders.unshift(r);save();renderReminders();schedule(r);
+  $('.rtext').value='';$('.rtime').value='';if(when&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});toast('Reminder added',text)};
+$('.rtext').onkeydown=e=>{if(e.key==='Enter')$('.radd').click()};
+renderReminders();reminders.forEach(schedule);
+
+/* ---------- credits reveal ---------- */
+const cr=$('#credits'),cn=$('#countNum'),rv=$('#revealingTxt'),box=$('#revealBox');
+$('#openCredits').onclick=()=>{cr.classList.add('show');cr.classList.remove('done');box.classList.remove('show');rv.textContent='Revealing developers in';
+  let n=3;const step=()=>{cn.classList.remove('flip');void cn.offsetWidth;cn.textContent=n;cn.classList.add('flip');
+    if(n>0){n--;setTimeout(step,900)}else{setTimeout(()=>{cn.textContent='';rv.textContent='';box.classList.add('show');cr.classList.add('done')},700)}};step()};
+$('#closeCredits').onclick=()=>cr.classList.remove('show');
+cr.addEventListener('click',e=>{if(cr.classList.contains('done')&&(e.target===cr))cr.classList.remove('show')});
+
+/* ---------- star background ---------- */
+(function(){const cv=$('#sky'),cx=cv.getContext('2d');let W,H,st=[];
+  function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);st=[];const n=Math.round(W*H/2600);for(let i=0;i<n;i++){const z=Math.pow(Math.random(),2.3);st.push({x:Math.random()*W,y:Math.random()*H,r:.3+z*1.4,a:.3+z*.6,p:Math.random()*6.28,s:.4+Math.random()*1.5})}}
+  function f(t){cx.globalAlpha=1;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';for(const s of st){s.x-=.02+s.r*.025;if(s.x<-2)s.x+=W+4;cx.globalAlpha=s.a*(.6+.4*Math.sin(t/1000*s.s+s.p));cx.fillRect(s.x,s.y,s.r,s.r)}requestAnimationFrame(f)}
+  addEventListener('resize',rs);rs();requestAnimationFrame(f)})();
+</script>
+</body>
+</html>
