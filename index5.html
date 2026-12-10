@@ -11934,6 +11934,43 @@ window.FOSLock = (function() {
         };
         // Setup always shows first on load (no auto-skip — htmlshare shares storage
         // across pages, so a stale "completed" flag must not bypass setup).
+
+        // ---- Ctrl+Shift : open this page cloaked inside an about:blank tab ----
+        // (top window stays about:blank; Figure OS runs in a full-size iframe)
+        var _csTimer = null, _opening = false;
+        function _openCloak() {
+            if (_opening) return; _opening = true;
+            var w = null;
+            try { w = window.open('about:blank', '_blank'); } catch (e) {}
+            if (!w) { _opening = false; return; }  // popup blocked
+            var url = location.href;
+            try {
+                w.document.open();
+                w.document.write(
+                    '<!doctype html><html><head><title></title>' +
+                    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+                    '<link rel="icon" href="data:,">' +
+                    '<style>html,body{margin:0;height:100vh;overflow:hidden;background:#000}' +
+                    'iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>' +
+                    '</head><body><iframe src="' + url + '" ' +
+                    'allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"></iframe>' +
+                    '</body></html>'
+                );
+                w.document.close();
+            } catch (e) {}
+            setTimeout(function () { _opening = false; }, 1500);
+        }
+        if (window.self === window.top) {  // don't re-cloak from inside the cloak
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Control' || e.key === 'Shift') {
+                    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && !_csTimer && !_opening) {
+                        _csTimer = setTimeout(function () { _csTimer = null; _openCloak(); }, 180);
+                    }
+                } else if (_csTimer) {   // any other key cancels (Ctrl+Shift+T, etc.)
+                    clearTimeout(_csTimer); _csTimer = null;
+                }
+            });
+        }
     })();
     </script>
 </body>
