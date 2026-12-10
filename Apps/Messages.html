@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syni Message</title>
+<style>
+:root{--accent:#ffffff;--bg:rgba(15,16,20,.84);--bd:rgba(255,255,255,.1);--tx:#e8e9ee;--mut:#8b8e99;--recv:#26262b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit}
+svg{display:block;flex-shrink:0}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;background:rgba(10,10,13,.6);backdrop-filter:blur(30px)}
+
+/* login */
+#login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+#login.hide{display:none}
+.lcard{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
+.licon{width:76px;height:76px;border-radius:20px;background:linear-gradient(160deg,#ffffff,#c2c4cc);display:grid;place-items:center;margin:0 auto 6px;box-shadow:0 12px 36px rgba(255,255,255,.18)}
+.licon svg{width:40px;height:40px;color:#000}
+.lcard h1{font-size:26px;font-weight:700;letter-spacing:-.4px}
+.lcard p{color:var(--mut);font-size:13px;margin-bottom:6px}
+.linp{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bd);color:#fff;border-radius:12px;padding:13px 15px;font-size:16px;outline:none;text-align:center}
+.linp:focus{border-color:var(--accent)}
+.lbtn{width:100%;background:var(--accent);color:#000;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:600;cursor:pointer;margin-top:4px}
+.lbtn:hover{filter:brightness(1.08)}.lbtn:disabled{opacity:.6}
+.lerr{color:#ff6b6b;font-size:13px;min-height:16px}
+.lhint{color:var(--mut);font-size:12px;margin-top:4px}
+
+/* sidebar */
+.side{width:300px;flex-shrink:0;border-right:1px solid var(--bd);display:flex;flex-direction:column;background:rgba(0,0,0,.2)}
+.shead{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.shead h2{flex:1;font-size:22px;font-weight:700;letter-spacing:-.4px}
+.sbtn{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.sbtn:hover{background:rgba(255,255,255,.16)}.sbtn svg{width:18px;height:18px}
+.ssearch{margin:0 14px 8px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px;color:var(--mut)}
+.ssearch input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:14px}
+.rooms{flex:1;overflow:auto;padding:4px 8px}
+.room{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:12px;cursor:pointer}
+.room:hover{background:rgba(255,255,255,.05)}.room.on{background:rgba(255,255,255,.14)}
+.ravatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex-shrink:0;font-size:17px}
+.rinfo{flex:1;min-width:0}.rname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlast{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sme{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--bd)}
+.sme .ravatar{width:34px;height:34px;font-size:14px}
+.sme .nm{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sme .st{font-size:11px;color:var(--mut)}
+.sme .lo{background:none;border:none;color:var(--mut);cursor:pointer;font-size:12px}
+.sme .lo:hover{color:#ff6b6b}
+
+/* chat */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--bd);background:rgba(0,0,0,.25);flex-shrink:0}
+.chead .ravatar{width:34px;height:34px;font-size:14px}
+.chead b{font-size:16px}.chead .sub{font-size:12px;color:var(--mut)}
+.back{display:none;background:none;border:none;color:var(--accent);cursor:pointer;font-size:22px;padding:0 4px}
+.msgs{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:3px}
+.mwrap{display:flex;flex-direction:column;max-width:72%}
+.mwrap.me{align-self:flex-end;align-items:flex-end}.mwrap.them{align-self:flex-start;align-items:flex-start}
+.who{font-size:11px;color:var(--mut);margin:8px 12px 2px}
+.bub{padding:8px 14px;border-radius:19px;font-size:15px;line-height:1.35;word-break:break-word;white-space:pre-wrap;user-select:text}
+.mwrap.them .bub{background:var(--recv);border-bottom-left-radius:6px}
+.mwrap.me .bub{background:var(--accent);color:#000;border-bottom-right-radius:6px}
+.bub+.bub{margin-top:2px}
+.mtime{font-size:10px;color:var(--mut);margin:2px 12px 4px}
+.center{margin:auto;text-align:center;color:var(--mut);max-width:320px;line-height:1.6;padding:20px}
+.typ{height:18px;padding:0 18px 4px;font-size:12px;color:var(--mut);font-style:italic}
+.cin{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd);align-items:flex-end}
+.cin textarea{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--bd);border-radius:20px;color:#fff;font:inherit;padding:9px 15px;resize:none;outline:none;max-height:120px;line-height:1.35}
+.cin textarea:focus{border-color:var(--accent)}
+.send{width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#000;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.send:disabled{opacity:.4;cursor:default}.send svg{width:18px;height:18px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:grid;place-items:center;padding:20px}
+.modal{background:rgba(26,27,32,.98);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(360px,100%)}
+.modal h3{font-size:17px;margin-bottom:6px}.modal p{color:var(--mut);font-size:13px;margin-bottom:12px}
+.modal .linp{text-align:left;margin-bottom:12px}
+.mrow{display:flex;gap:8px;justify-content:flex-end}
+.mbtn{border:none;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.mbtn.g{background:rgba(255,255,255,.1);color:#fff}.mbtn.b{background:var(--accent);color:#000}
+#toasts{position:fixed;top:14px;right:14px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(26,27,32,.96);border:1px solid var(--bd);border-radius:12px;padding:11px 14px;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast b{display:block}.toast span{color:var(--mut);font-size:12px}
+@media(max-width:720px){.side{width:100%}.app.inchat .side{display:none}.app:not(.inchat) .main{display:none}.back{display:block}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="toasts"></div>
+
+<div id="login">
+  <form class="lcard" autocomplete="on">
+    <div class="licon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+    <h1>Syni Message</h1>
+    <p>Sign in or create your account to start chatting.</p>
+    <input class="linp lu" placeholder="Enter username" maxlength="20" autocomplete="username" spellcheck="false">
+    <input class="linp lp" type="password" placeholder="Enter password" maxlength="64" autocomplete="current-password">
+    <div class="lerr"></div>
+    <button class="lbtn" type="submit">Continue</button>
+    <div class="lhint">3–20 letters, numbers or _ · new username? an account is made for you</div>
+  </form>
+</div>
+
+<div class="app" style="display:none">
+  <div class="side">
+    <div class="shead"><h2>Messages</h2><button class="sbtn addr" title="New room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="ssearch"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg><input class="rsearch" placeholder="Search rooms" spellcheck="false"></div>
+    <div class="rooms"></div>
+    <div class="sme"><div class="ravatar meav"></div><div style="flex:1;min-width:0"><div class="nm men"></div><div class="st"><span class="sdot">●</span> <span class="statustxt">Connecting…</span></div></div><button class="lo logout">Log out</button></div>
+  </div>
+  <div class="main">
+    <div class="chead"><button class="back">‹</button><div class="ravatar chav"></div><div style="flex:1;min-width:0"><b class="ctitle">General</b><div class="sub csub"></div></div></div>
+    <div class="msgs"><div class="center">Loading…</div></div>
+    <div class="typ"></div>
+    <div class="cin"><textarea class="cmsg" rows="1" placeholder="Message" maxlength="2000"></textarea><button class="send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+/* ▼▼ Your Firebase config ▼▼ */
+const FB={apiKey:'AIzaSyB0mxwl3ySSx4kN19khtyZXD_E5XIgqyD0',authDomain:'axiom-e8b79.firebaseapp.com',databaseURL:'https://axiom-e8b79-default-rtdb.firebaseio.com',projectId:'axiom-e8b79',storageBucket:'axiom-e8b79.firebasestorage.app',messagingSenderId:'53105719973',appId:'1:53105719973:web:90ea6518a6291a8ed36b4c'};
+
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('synimsg.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synimsg.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('synimsg.'+k)}catch(e){}}};
+function toast(t,m){const e=document.createElement('div');e.className='toast';e.innerHTML='<b>'+esc(t)+'</b>'+(m?'<span>'+esc(m)+'</span>':'');$('#toasts').append(e);setTimeout(()=>{e.style.opacity=0;e.style.transition='.3s';setTimeout(()=>e.remove(),300)},3400)}
+const USER_RE=/^[A-Za-z0-9_]{3,20}$/;
+const colorOf=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))|0;return 'linear-gradient(160deg,hsl('+(Math.abs(x)%360)+',70%,55%),hsl('+((Math.abs(x)%360)+40)+',70%,40%))'};
+const tm=ts=>new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+async function hashPw(pass,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode('synimsg:'+salt),iterations:120000,hash:'SHA-256'},k,256);return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const randHex=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+
+let fbApp=null,db=null;
+function initDB(){if(!db){fbApp=firebase.initializeApp(FB,'synimsg');db=fbApp.database()}return db}
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+
+/* ---------- auth ---------- */
+const loginEl=$('#login'),appEl=$('.app');
+let me={uid:'',name:''};
+function showLogin(msg,prefill){loginEl.classList.remove('hide');appEl.style.display='none';
+  $('.lerr').textContent=msg||'';if(prefill)$('.lu').value=prefill;$('.lp').value='';setTimeout(()=>{($('.lu').value?$('.lp'):$('.lu')).focus()},40)}
+$('.lcard').onsubmit=async e=>{e.preventDefault();const u=$('.lu').value.trim(),pw=$('.lp').value;const err=$('.lerr');err.textContent='';
+  if(!USER_RE.test(u))return err.textContent='Username: 3–20 letters, numbers or _';
+  if(pw.length<4)return err.textContent='Password must be at least 4 characters.';
+  const btn=$('.lbtn');btn.disabled=true;btn.textContent='Please wait…';
+  try{const d=initDB();const key=u.toLowerCase();const snap=await d.ref('users/'+key).once('value');const rec=snap.val();
+    if(rec){const h=await hashPw(pw,rec.salt);if(h!==rec.hash){err.textContent='Wrong password for that username.';return}
+      me={uid:key,name:rec.name||u};}
+    else{const salt=randHex(8),h=await hashPw(pw,salt);const r=await d.ref('users/'+key).transaction(cur=>cur===null?{name:u,salt,hash:h,ts:Date.now()}:undefined);
+      if(!r.committed){err.textContent='That username was just taken. Try again.';return}me={uid:key,name:u};}
+    store.set('me',{uid:me.uid,name:me.name,pw});enter();
+  }catch(x){err.textContent='Couldn\'t reach the server. Check your connection.'}
+  finally{btn.disabled=false;btn.textContent='Continue'}};
+
+async function autoLogin(){const saved=store.get('me',null);if(!saved||!saved.uid)return showLogin();
+  try{const d=initDB();const snap=await d.ref('users/'+saved.uid).once('value');const rec=snap.val();
+    if(rec&&saved.pw){const h=await hashPw(saved.pw,rec.salt);if(h===rec.hash){me={uid:saved.uid,name:rec.name||saved.name};return enter()}}
+    showLogin('Please sign in again.',saved.name);
+  }catch(x){/* offline: trust local */ me={uid:saved.uid,name:saved.name};enter()}}
+
+function logout(){store.del('me');if(curRoom)detach();appEl.style.display='none';me={uid:'',name:''};showLogin()}
+
+/* ---------- messaging ---------- */
+let curRoom='general',msgRef=null,typRef=null,offs=[],rooms=new Set(['general']),lastSender=null,typingTimer=0,status='connecting';
+const msgsEl=$('.msgs'),inp=$('.cmsg'),sendBtn=$('.send');
+
+function enter(){loginEl.classList.add('hide');appEl.style.display='';
+  $('.meav').style.background=colorOf(me.uid);$('.meav').textContent=me.name[0].toUpperCase();$('.men').textContent=me.name;
+  startLive();renderRooms();openRoom(store.get('room','general'));setTimeout(()=>inp.focus(),60)}
+
+function startLive(){const d=db;
+  const cc=d.ref('.info/connected'),cf=s=>{status=s.val()?'online':'offline';$('.statustxt').textContent=s.val()?'Online':'Connecting…';$('.sdot').style.color=s.val()?'#35d07f':'#777';
+    if(s.val()){const p=d.ref('presence/'+me.uid);p.onDisconnect().remove();p.set({name:me.name,ts:TS()}).catch(()=>{})}};cc.on('value',cf);offs.push(()=>cc.off('value',cf));
+  const rl=d.ref('roomList'),rf=s=>{Object.keys(s.val()||{}).forEach(k=>rooms.add(k));renderRooms()};rl.on('value',rf,()=>{});offs.push(()=>rl.off('value',rf));
+  const pr=d.ref('presence'),pf=s=>{const n=s.numChildren();$('.csub').textContent=n+' online';};pr.on('value',pf,()=>{});offs.push(()=>pr.off('value',pf));}
+
+function renderRooms(){const q=($('.rsearch').value||'').toLowerCase();const list=[...rooms].sort().filter(r=>r.includes(q));
+  $('.rooms').innerHTML=list.map(r=>'<div class="room'+(r===curRoom?' on':'')+'" data-r="'+esc(r)+'"><div class="ravatar" style="background:'+colorOf(r)+'">#</div><div class="rinfo"><div class="rname">'+esc(r)+'</div><div class="rlast">Tap to open</div></div></div>').join('');
+  $$('.room',$('.rooms')).forEach(x=>x.onclick=()=>{openRoom(x.dataset.r);appEl.classList.add('inchat')})}
+
+function detach(){if(msgRef){msgRef.off();msgRef=null}if(typRef){typRef.off();typRef=null}stopTyping()}
+function openRoom(r){detach();curRoom=r;store.set('room',r);lastSender=null;rooms.add(r);
+  $('.ctitle').textContent=r;$('.chav').style.background=colorOf(r);$('.chav').textContent='#';
+  $$('.room',$('.rooms')).forEach(x=>x.classList.toggle('on',x.dataset.r===r));
+  msgsEl.innerHTML='<div class="center">Loading messages…</div>';let loaded=false;
+  msgRef=db.ref('rooms/'+r+'/messages').limitToLast(200);
+  msgRef.on('child_added',s=>{const v=s.val();if(v&&typeof v.text==='string')addMsg(s.key,v,!loaded)},err=>{msgsEl.innerHTML='<div class="center">Can\'t load this room.<br>'+esc(err.message)+'</div>'});
+  msgRef.on('child_removed',s=>{const el=msgsEl.querySelector('[data-k="'+s.key+'"]');if(el)el.remove()},()=>{});
+  msgRef.once('value',s=>{loaded=true;if(!s.numChildren())msgsEl.innerHTML='<div class="center">No messages in <b>'+esc(r)+'</b> yet.<br>Say hi 👋</div>'},()=>{});
+  typRef=db.ref('rooms/'+r+'/typing');typRef.on('value',s=>{const v=s.val()||{},n=Object.keys(v).filter(k=>k!==me.uid).map(k=>String(v[k]));$('.typ').textContent=n.length?(n.slice(0,3).join(', ')+(n.length>1?' are':' is')+' typing…'):''},()=>{})}
+
+function addMsg(key,m,initial){const me_=m.uid===me.uid;const c=msgsEl.querySelector('.center');if(c)c.remove();
+  let wrap=msgsEl.lastElementChild;
+  const sameGroup=wrap&&wrap.classList.contains('mwrap')&&wrap.dataset.uid===m.uid&&(Date.now()-(+wrap.dataset.ts||0)<4*60000);
+  if(!sameGroup){wrap=document.createElement('div');wrap.className='mwrap '+(me_?'me':'them');wrap.dataset.uid=m.uid;
+    if(!me_){const w=document.createElement('div');w.className='who';w.textContent=m.name||'Anon';w.style.color='';msgsEl.append(w)}
+    msgsEl.append(wrap)}
+  wrap.dataset.ts=typeof m.ts==='number'?m.ts:Date.now();
+  const b=document.createElement('div');b.className='bub';b.textContent=m.text;b.dataset.k=key;wrap.append(b);
+  if(me_){b.oncontextmenu=e=>{e.preventDefault();if(confirm('Delete this message?'))db.ref('rooms/'+curRoom+'/messages/'+key).remove().catch(err=>toast('Couldn\'t delete',err.message))}}
+  const stick=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<120;
+  if(stick||me_||initial)msgsEl.scrollTop=msgsEl.scrollHeight}
+
+function stopTyping(){clearTimeout(typingTimer);if(db&&curRoom)db.ref('rooms/'+curRoom+'/typing/'+me.uid).remove().catch(()=>{})}
+function send(){const t=inp.value.trim();if(!t)return;inp.value='';autosize();sendBtn.disabled=true;stopTyping();
+  db.ref('rooms/'+curRoom+'/messages').push({uid:me.uid,name:me.name,text:t.slice(0,2000),ts:TS()}).catch(e=>{toast('Not sent',e.message);inp.value=t;autosize()})}
+function autosize(){inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px';sendBtn.disabled=!inp.value.trim()}
+inp.oninput=()=>{autosize();if(!db||!inp.value)return;const r=db.ref('rooms/'+curRoom+'/typing/'+me.uid);r.onDisconnect().remove();r.set(me.name).catch(()=>{});clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,2500)};
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+sendBtn.onclick=send;
+$('.back').onclick=()=>appEl.classList.remove('inchat');
+$('.rsearch').oninput=renderRooms;
+$('.logout').onclick=()=>{if(confirm('Log out of Syni Message?'))logout()};
+$('.addr').onclick=()=>{
+  const bg=document.createElement('div');bg.className='modal-bg';bg.innerHTML='<div class="modal"><h3>New room</h3><p>Letters, numbers and dashes. Everyone sees it.</p><input class="linp ri" placeholder="room-name" maxlength="24"><div class="mrow"><button class="mbtn g cx">Cancel</button><button class="mbtn b ok">Create</button></div></div>';
+  document.body.append(bg);const ri=$('.ri',bg);setTimeout(()=>ri.focus(),30);
+  const close=()=>bg.remove();$('.cx',bg).onclick=close;bg.onmousedown=e=>{if(e.target===bg)close()};
+  const ok=()=>{const r=ri.value.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);if(!r)return;const isNew=!rooms.has(r);rooms.add(r);if(isNew)db.ref('roomList/'+r).set(true).catch(e=>toast('Couldn\'t create room',e.message));close();openRoom(r);appEl.classList.add('inchat')};
+  $('.ok',bg).onclick=ok;ri.onkeydown=e=>{if(e.key==='Enter')ok()}};
+
+/* ---------- star sky ---------- */
+(function(){const cv=$('#sky'),cx=cv.getContext('2d');let W,H,st=[];
+  function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);st=[];const n=Math.round(W*H/2200);for(let i=0;i<n;i++){const z=Math.pow(Math.random(),2.3);st.push({x:Math.random()*W,y:Math.random()*H,r:.3+z*1.5,a:.3+z*.6,p:Math.random()*6.28,s:.4+Math.random()*1.6})}}
+  function f(t){cx.globalAlpha=1;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';for(const s of st){s.x-=.025+s.r*.03;if(s.x<-2)s.x+=W+4;cx.globalAlpha=s.a*(.6+.4*Math.sin(t/1000*s.s+s.p));cx.fillRect(s.x,s.y,s.r,s.r)}requestAnimationFrame(f)}
+  addEventListener('resize',rs);rs();requestAnimationFrame(f)})();
+
+if(window.firebase&&firebase.database)autoLogin();
+else showLogin('Couldn\'t load. Check your internet connection.');
+</script>
+</body>
+</html>
