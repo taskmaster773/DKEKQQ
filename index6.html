@@ -5947,7 +5947,7 @@ var APPS = {
     'crunchyroll': {title: 'Crunchyroll', path: 'script/Apps/Crunchy/index.html', icon: 'https://sm.ign.com/ign_nordic/cover/c/crunchyrol/crunchyroll_ny5n.jpg', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: true},
     'figTUBE': {title: 'FigTube', path: 'script/Apps/FigTube/index.html', icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_2sUcQd6a_77x9_VV7L6qT54hHngMIPNo883NM--HXQ&s=10', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: true},
     'airDrop': {title: 'Airdrop', path: 'script/Apps/Airdrop/index.html', icon: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Airdrop_logo_2025.png', pinned: true, FULlscreen: false, Detelable: false, isLocal: true, isOverFPS: false, isWeb: false},
-    'appstore': {title: 'App Store', path: 'script/Apps/AppStore/index.html', icon: 'https://upload.wikimedia.org/wikipedia/commons/6/67/App_Store_%28iOS%29.svg', pinned: true, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: false},
+    'appstore': {title: 'App Store', path: 'https://cdn.jsdelivr.net/gh/taskmaster773/DKEKQQ@main/Apps/appstore.html', icon: 'https://upload.wikimedia.org/wikipedia/commons/6/67/App_Store_%28iOS%29.svg', pinned: true, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: false, isWeb: false},
     'widgets': {title: 'Widgets', path: 'script/Apps/Wigets/index.html', icon: 'https://play-lh.googleusercontent.com/DjEnBl-JJadSqeTqgZP4B9cFHtPt3KXGKzDeiQpU4kALp0dL-to-05jcIXhpFKURMJ_K0cCQllWXGjx-j8ssTA', pinned: true, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: true, isWeb: false},
     'terraria': {title: 'Terraria', path: 'https://playterraria.lol/', icon: 'https://terraria.wiki.gg/images/App_icon_Terraria%2B.png?1b1f80', pinned: false, FULlscreen: true, Detelable: false, isLocal: true, isOverFPS: true, isWeb: false}, 
 };
@@ -8931,6 +8931,26 @@ window.Huberttogglevolumecontrol = function(id) {
     }
 };
 
+// Some hosts (jsDelivr /gh/, raw.githubusercontent) serve .html as text/plain
+// with X-Content-Type-Options: nosniff, so an iframe shows the source instead of
+// rendering it. Fetch the file and inject it as srcdoc so it renders as real HTML.
+function figShouldRenderHtml(u) {
+    return typeof u === 'string'
+        && (/^https?:\/\/cdn\.jsdelivr\.net\/gh\//i.test(u) || /^https?:\/\/raw\.githubusercontent\.com\//i.test(u))
+        && /\.html?(\?|#|$)/i.test(u.split('#')[0]);
+}
+function figFetchRenderIframe(iframeEl, url) {
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+        var clean = url.split('#')[0].split('?')[0];
+        var base = clean.slice(0, clean.lastIndexOf('/') + 1);
+        var baseTag = '<base href="' + base + '">';
+        if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + baseTag; });
+        else if (/<html[^>]*>/i.test(html)) html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + baseTag + '</head>'; });
+        else html = baseTag + html;
+        iframeEl.srcdoc = html;
+    }).catch(function () { try { iframeEl.src = url; } catch (e) {} });
+}
+
 function openWindow(id) {
     let lay = document.getElementById('windows-layer');
     let win = document.getElementById('win-' + id);
@@ -8970,7 +8990,7 @@ function openWindow(id) {
         let rawPath = dat.path || '';
         let iframeHtml = '';
         
-        if (rawPath.startsWith('data:text/html')) {
+        if (rawPath.startsWith('data:text/html') || figShouldRenderHtml(rawPath)) {
             iframeHtml = '<iframe id="frame-' + id + '" allow="autoplay; fullscreen; gamepad; focus-without-user-activation; camera; microphone; xr-spatial-tracking; clipboard-read; clipboard-write; cross-origin-isolated"></iframe>';
         } else {
             let proxiedPath = (dat.internal || dat.isLocal || id === 'figure-cloud' || rawPath.startsWith('script/')) ? rawPath : Hubertproxywrapurlnn(rawPath);
@@ -9093,6 +9113,8 @@ function openWindow(id) {
                 } catch(e) {
                     iframeEl.src = rawPath;
                 }
+            } else if (figShouldRenderHtml(rawPath)) {
+                figFetchRenderIframe(iframeEl, rawPath);
             }
             Hubertsetupiframekeylistenernn(iframeEl, id);
         }
