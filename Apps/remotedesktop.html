@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Desktop</title>
+<style>
+:root{--accent:#ffffff;--bd:rgba(255,255,255,.12);--mut:#8b8e99;--tx:#e8e9ee}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--tx);font:14px/1.45 Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none}
+input{user-select:text;-webkit-user-select:text}
+button{font:inherit;color:inherit}
+svg{display:block;flex-shrink:0}
+.wrap{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);flex-shrink:0;background:rgba(10,10,12,.6)}
+.rdot{width:8px;height:8px;border-radius:50%;background:#777;flex-shrink:0}.rdot.on{background:#35d07f;box-shadow:0 0 6px #35d07f}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:rgba(255,255,255,.08);border:1px solid var(--bd);padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;color:#fff}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.pri{background:#fff;color:#000;border-color:transparent;font-weight:600}
+.btn.pri:hover{filter:brightness(.92)}
+.btn.danger{background:#ff4d4f;color:#fff;border-color:transparent}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:#fff;color:#000}
+.ib{width:32px;height:32px;border-radius:7px;border:none;background:transparent;display:grid;place-items:center;cursor:pointer;color:#d6d8df}
+.ib:hover{background:rgba(255,255,255,.12)}.ib svg{width:17px;height:17px}
+.small{font-size:12px;color:var(--mut)}
+.stage{flex:1;position:relative;background:#000;overflow:auto;min-height:0;outline:none}
+.stage.ctl{box-shadow:inset 0 0 0 2px #fff}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.stage video.actual{position:static;width:auto;height:auto;max-width:none}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;color:#cfd2da}
+.spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.15);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:left}
+.panel h2{font-size:20px;font-weight:700;text-align:center}
+.panel p{color:var(--mut);font-size:13px;text-align:center}
+.inp{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:#fff;border-radius:10px;padding:11px 14px;font:inherit;outline:none}
+.inp:focus{border-color:#fff}
+.inpbig{font:600 18px/1.3 Consolas,Menlo,monospace;letter-spacing:2px}
+.chk{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);cursor:pointer}
+.err{color:#ff6b6b;font-size:12px;min-height:15px;text-align:center}
+.hist{margin-top:4px;border-top:1px solid var(--bd);padding-top:10px}
+.histrow{display:flex;align-items:center;gap:8px;padding:7px 0}
+.histrow .hn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toasts{position:fixed;top:12px;right:12px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(22,22,26,.96);border:1px solid var(--bd);border-radius:10px;padding:10px 13px;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast b{display:block}.toast span{color:var(--mut);font-size:12px}
+input[type=range]{accent-color:#fff}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div class="wrap">
+  <div class="bar">
+    <span class="rdot"></span>
+    <span class="rst grow">Remote Desktop</span>
+    <span class="small rinfo"></span>
+    <button class="btn sm rctl" disabled title="The other computer hasn't allowed control" style="display:none"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg> Control</button>
+    <button class="btn sm rfit" style="display:none">Actual size</button>
+    <button class="ib rfs" title="Full screen" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    <button class="btn sm danger rend" style="display:none">Disconnect</button>
+  </div>
+  <div class="stage" tabindex="0">
+    <video autoplay playsinline muted></video>
+    <div class="msg"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+/* Same Firebase project + TURN as the Syni Share host app */
+const FB={apiKey:'AIzaSyB0mxwl3ySSx4kN19khtyZXD_E5XIgqyD0',authDomain:'axiom-e8b79.firebaseapp.com',databaseURL:'https://axiom-e8b79-default-rtdb.firebaseio.com',projectId:'axiom-e8b79',storageBucket:'axiom-e8b79.firebasestorage.app',messagingSenderId:'53105719973',appId:'1:53105719973:web:90ea6518a6291a8ed36b4c'};
+const ICE={iceServers:[{urls:['stun:stun.relay.metered.ca:80']},{urls:'turn:global.relay.metered.ca:80',username:'786cd63e347886a062f01c5b',credential:'VccQ6I2xp44gXa7z'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'786cd63e347886a062f01c5b',credential:'VccQ6I2xp44gXa7z'},{urls:'turn:global.relay.metered.ca:443',username:'786cd63e347886a062f01c5b',credential:'VccQ6I2xp44gXa7z'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'786cd63e347886a062f01c5b',credential:'VccQ6I2xp44gXa7z'}]};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('synird.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synird.'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t,m){const el=document.createElement('div');el.className='toast';el.innerHTML='<b>'+esc(t)+'</b>'+(m?'<span>'+esc(m)+'</span>':'');$('#toasts').append(el);setTimeout(()=>{el.style.opacity=0;el.style.transition='.3s';setTimeout(()=>el.remove(),300)},3400)}
+const fmtId=s=>s.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3');
+async function proofOf(pass,id,key){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pass.toUpperCase().replace(/\s/g,'')),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode('axiom-remote:'+id+':'+key),iterations:150000,hash:'SHA-256'},k,256);return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+
+const myVid=(()=>{let v=store.get('vid','');if(!v){v='v'+Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('vid',v)}return v})();
+let fbApp=null;
+function db(){if(!fbApp)fbApp=firebase.initializeApp(FB,'synird');return fbApp.database()}
+const stage=$('.stage'),vid=$('video'),msgEl=$('.msg');
+const setBtns=on=>['.rctl','.rfit','.rfs','.rend'].forEach(s=>$(s).style.display=on?'':'none');
+const setState=(t,mode)=>{$('.rst').textContent=t;$('.rdot').className='rdot'+(mode?' '+mode:'')};
+const showMsg=html=>{msgEl.style.display='';msgEl.innerHTML=html};
+const hideMsg=()=>msgEl.style.display='none';
+
+/* ---------- connect form ---------- */
+function home(presetId,presetErr){
+  setBtns(false);setState('Remote Desktop');vid.srcObject=null;
+  const log=store.get('log',[]);
+  showMsg('<div class="panel"><h2>Remote Desktop</h2><p>See and control another computer. Run <b>Syni Share</b> on it, then enter the ID and password it shows.</p>'+
+    '<input class="inp inpbig rid" inputmode="numeric" maxlength="11" placeholder="ID — 123 456 789">'+
+    '<input class="inp inpbig rpw" type="password" maxlength="12" placeholder="Password">'+
+    '<label class="chk"><input type="checkbox" class="rrem"> Remember the password on this device</label>'+
+    '<div class="err">'+esc(presetErr||'')+'</div>'+
+    '<button class="btn pri rgo" style="justify-content:center;padding:11px">Connect</button>'+
+    (log.length?'<div class="hist"><div class="small" style="display:flex;justify-content:space-between"><span>History</span><a class="rclear" style="cursor:pointer;color:#fff">Clear</a></div>'+
+      log.map((e,i)=>'<div class="histrow" data-i="'+i+'"><div style="flex:1;min-width:0"><div class="hn">'+esc(e.name||'Computer')+'</div><div class="small">'+fmtId(e.id)+(e.last?' · '+new Date(e.last).toLocaleDateString():'')+(e.pass?' · saved':'')+'</div></div><button class="btn sm rrecon">Connect</button><button class="ib rdel">✕</button></div>').join('')+'</div>':'')+
+    '</div>');
+  const rid=$('.rid'),rpw=$('.rpw');if(presetId)rid.value=fmtId(presetId);
+  rid.oninput=()=>{const d=rid.value.replace(/\D/g,'').slice(0,9);rid.value=d.replace(/(\d{3})(?=\d)/g,'$1 ')};
+  const go=()=>{const d=rid.value.replace(/\D/g,''),pw=rpw.value.trim();if(d.length!==9)return toast('Check the ID','It should be 9 digits');if(!pw)return toast('Enter the password');connect(d,pw,$('.rrem').checked)};
+  $('.rgo').onclick=go;rpw.onkeydown=e=>{if(e.key==='Enter')go()};rid.onkeydown=e=>{if(e.key==='Enter')rpw.focus()};
+  $$('.rrecon').forEach(b=>b.onclick=()=>{const e=store.get('log',[])[+b.closest('.histrow').dataset.i];if(!e)return;if(e.pass)connect(e.id,e.pass,true);else{rid.value=fmtId(e.id);rpw.focus();toast('Enter the password for '+(e.name||'that computer'))}});
+  $$('.rdel').forEach(b=>b.onclick=()=>{const lg=store.get('log',[]);lg.splice(+b.closest('.histrow').dataset.i,1);store.set('log',lg);home()});
+  const rc=$('.rclear');if(rc)rc.onclick=()=>{store.set('log',[]);home()};
+  setTimeout(()=>{(presetId?rpw:rid).focus()},40);
+}
+
+/* ---------- live session ---------- */
+function connect(id,pass,remember){
+  let ref=null,pc=null,dc=null,offs=[],ended=false,fit=true,infoT=0,noReply=0,queue=[],hostName='the other computer',hostAllows=false,ctlMode=false,D=null;
+  setBtns(true);$('.rctl').disabled=true;$('.rctl').classList.remove('on');$('.rfit').textContent='Actual size';
+  showMsg('<div class="spin"></div><div>Looking for that computer…</div>');setState('Connecting…');vid.classList.remove('actual');
+  const raw=m=>{try{if(dc&&dc.readyState==='open')dc.send(JSON.stringify(m))}catch(e){}};
+  const sendc=m=>{if(ctlMode&&hostAllows)raw(m)};
+  function ctlUI(){const b=$('.rctl');b.disabled=!hostAllows;b.classList.toggle('on',ctlMode&&hostAllows);b.title=hostAllows?(ctlMode?'Stop controlling':'Control their mouse and keyboard'):'The other computer hasn\'t allowed control';
+    stage.classList.toggle('ctl',ctlMode&&hostAllows);if(!ended&&pc&&pc.connectionState==='connected')setState((ctlMode&&hostAllows?'Controlling ':'Viewing ')+hostName,'on')}
+  $('.rctl').onclick=()=>{if(!hostAllows)return;if(ctlMode)raw({t:'rel'});ctlMode=!ctlMode;ctlUI();if(ctlMode)stage.focus()};
+  $('.rfit').onclick=()=>{fit=!fit;vid.classList.toggle('actual',!fit);$('.rfit').textContent=fit?'Actual size':'Fit to window'};
+  $('.rfs').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(stage.requestFullscreen)stage.requestFullscreen().then(()=>{stage.focus();if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape','Tab','MetaLeft','MetaRight','AltLeft','AltRight']).catch(()=>{})}).catch(()=>{})};
+  $('.rend').onclick=()=>{if(ended)home();else end('You disconnected')};
+
+  function normPos(e){const r=vid.getBoundingClientRect(),vw=vid.videoWidth,vh=vid.videoHeight;if(!vw||!vh||!r.width)return null;const s=Math.min(r.width/vw,r.height/vh),cw=vw*s,ch=vh*s,ox=r.left+(r.width-cw)/2,oy=r.top+(r.height-ch)/2,x=(e.clientX-ox)/cw,y=(e.clientY-oy)/ch;return{x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),inside:x>=0&&x<=1&&y>=0&&y<=1}}
+  let pendMove=null,moveRaf=0;const btn=e=>e.button===1?1:e.button===2?2:0;
+  const onMove=e=>{if(!ctlMode||!hostAllows)return;const p=normPos(e);if(!p)return;pendMove=p;if(!moveRaf)moveRaf=requestAnimationFrame(()=>{moveRaf=0;if(pendMove)sendc({t:'m',x:pendMove.x,y:pendMove.y});pendMove=null})};
+  const onDown=e=>{if(!ctlMode||!hostAllows)return;const p=normPos(e);if(!p||!p.inside)return;e.preventDefault();stage.focus();try{stage.setPointerCapture(e.pointerId)}catch(x){}sendc({t:'m',x:p.x,y:p.y});sendc({t:'d',b:btn(e)})};
+  const onUp=e=>{if(!ctlMode||!hostAllows)return;const p=normPos(e);if(p)sendc({t:'m',x:p.x,y:p.y});sendc({t:'u',b:btn(e)})};
+  const onWheel=e=>{if(!ctlMode||!hostAllows)return;e.preventDefault();const f=e.deltaMode===1?40:e.deltaMode===2?800:1;sendc({t:'w',dy:Math.round(-e.deltaY*f*1.2),dx:Math.round(e.deltaX*f*1.2)})};
+  const onCtx=e=>{if(ctlMode&&hostAllows){e.preventDefault();e.stopPropagation()}};
+  const keyOn=()=>ctlMode&&hostAllows&&!ended&&(document.activeElement===stage||document.hasFocus()&&(document.fullscreenElement===stage));
+  const kd=e=>{if(!ctlMode||!hostAllows||ended)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;e.preventDefault();e.stopPropagation();sendc({t:'kd',code:e.code})};
+  const ku=e=>{if(!ctlMode||!hostAllows||ended)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;e.preventDefault();e.stopPropagation();sendc({t:'ku',code:e.code})};
+  stage.addEventListener('pointermove',onMove);stage.addEventListener('pointerdown',onDown);stage.addEventListener('pointerup',onUp);stage.addEventListener('wheel',onWheel,{passive:false});stage.addEventListener('contextmenu',onCtx);
+  window.addEventListener('keydown',kd,true);window.addEventListener('keyup',ku,true);
+  const relAll=()=>raw({t:'rel'});window.addEventListener('blur',relAll);
+
+  function cleanup(){offs.forEach(f=>f());offs=[];stage.removeEventListener('pointermove',onMove);stage.removeEventListener('pointerdown',onDown);stage.removeEventListener('pointerup',onUp);stage.removeEventListener('wheel',onWheel);stage.removeEventListener('contextmenu',onCtx);window.removeEventListener('keydown',kd,true);window.removeEventListener('keyup',ku,true);window.removeEventListener('blur',relAll);clearInterval(infoT);clearTimeout(noReply)}
+  function end(t){if(ended)return;ended=true;raw({t:'rel'});hostAllows=false;stage.classList.remove('ctl');try{dc&&dc.readyState==='open'&&dc.send('bye')}catch(e){}cleanup();
+    if(ref)ref.child('status').set('closed').catch(()=>{});try{pc&&pc.close()}catch(e){}vid.srcObject=null;
+    setState(t);$('.rctl').style.display='none';$('.rfit').style.display='none';$('.rfs').style.display='none';$('.rend').textContent='Back';$('.rinfo').textContent='';
+    showMsg('<div class="panel"><h2>'+esc(t)+'</h2><button class="btn pri" style="justify-content:center;padding:11px" onclick="location.reload()">Connect to another</button></div>')}
+
+  (async()=>{
+    try{D=db()}catch(e){return end('Couldn\'t start — '+e.message)}
+    let host;try{host=(await Promise.race([D.ref('remote/'+id+'/host').once('value'),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))])).val()}catch(e){return end('Couldn\'t reach the server — check your internet.')}
+    if(ended)return;if(!host)return end('No computer has that ID.');if(!host.online)return end((host.name||'That computer')+' is offline. Open Syni Share on it.');
+    hostName=String(host.name||'the other computer');
+    ref=D.ref('remote/'+id+'/requests').push();showMsg('<div class="spin"></div><div>Checking password…</div>');
+    const proof=await proofOf(pass,id,ref.key);if(ended)return;
+    await ref.set({name:'Syni user',vid:myVid,proof,ts:Date.now()}).catch(e=>end('Couldn\'t send the request: '+e.message));
+    noReply=setTimeout(()=>end('No answer from '+hostName+'. Is Syni Share open on it?'),20000);
+    const st=ref.child('status'),sf=s=>{const v=s.val();if(!v)return;clearTimeout(noReply);
+      if(v==='bad-password')end('Wrong password.');else if(v==='locked')end('Too many wrong passwords. Try again in 10 minutes.');else if(v==='busy')end(hostName+' is already sharing with someone else.');
+      else if(v==='declined')end(hostName+' declined the request.');else if(v==='waiting'){showMsg('<div class="spin"></div><div>Waiting for '+esc(hostName)+' to allow it…</div>');setState('Waiting for approval…')}
+      else if(v==='closed'&&!ended)end(hostName+' stopped sharing.')};st.on('value',sf);offs.push(()=>st.off('value',sf));
+    const of=ref.child('offer'),off=async s=>{const v=s.val();if(!v||pc)return;showMsg('<div class="spin"></div><div>Connecting to '+esc(hostName)+'…</div>');setState('Connecting…');
+      pc=new RTCPeerConnection(ICE);
+      pc.ontrack=e=>{vid.srcObject=e.streams[0]||new MediaStream([e.track]);vid.play().catch(()=>{})};
+      pc.ondatachannel=e=>{dc=e.channel;dc.onmessage=m=>{if(m.data==='bye')return end(hostName+' stopped sharing.');let d;try{d=JSON.parse(m.data)}catch(x){return}if(d&&d.t==='ctl'){const was=hostAllows;hostAllows=!!d.on;if(hostAllows&&!was){ctlMode=true;toast('You can control '+hostName,'Click the screen to use their mouse and keyboard')}if(!hostAllows)ctlMode=false;ctlUI()}}};
+      pc.onicecandidate=e=>{if(e.candidate)ref.child('viewerIce').push(e.candidate.toJSON())};
+      pc.onconnectionstatechange=()=>{const c=pc.connectionState;if(c==='connected'){hideMsg();setState('Viewing '+hostName,'on');ctlUI();
+          try{let lg=store.get('log',[]);const prev=lg.find(e=>e.id===id)||{};lg=lg.filter(e=>e.id!==id);lg.unshift({id,name:hostName,last:Date.now(),pass:remember?pass:(prev.pass||undefined)});store.set('log',lg.slice(0,12))}catch(e){}
+          infoT=setInterval(()=>{$('.rinfo').textContent=vid.videoWidth?vid.videoWidth+'×'+vid.videoHeight:''},1000)}
+        if(c==='failed')end('Couldn\'t connect. The network may be blocking it.');if(c==='disconnected')setState('Connection unstable…')};
+      try{await pc.setRemoteDescription(v);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await ref.child('answer').set({type:ans.type,sdp:ans.sdp});while(queue.length)pc.addIceCandidate(queue.shift()).catch(()=>{})}catch(e){end('Connection error: '+e.message)}};
+    of.on('value',off);offs.push(()=>of.off('value',off));
+    const hi=ref.child('hostIce'),hf=s=>{const c=s.val();if(pc&&pc.remoteDescription)pc.addIceCandidate(c).catch(()=>{});else queue.push(c)};hi.on('child_added',hf);offs.push(()=>hi.off('child_added',hf));
+  })();
+}
+
+if(window.firebase&&firebase.database)home();
+else showMsg('<div class="panel"><h2>Couldn\'t load</h2><p>Check your internet connection and reopen.</p></div>');
+</script>
+</body>
+</html>
