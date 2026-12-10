@@ -7308,9 +7308,9 @@ document.addEventListener("DOMContentLoaded", function() {
     checkSpecsAndPreloadAssets();
 
     try {
-        window.history.pushState({ figureOS: true }, "", window.location.href);
+        window.history.pushState({ figureOS: true }, "");
         window.addEventListener('popstate', function(e) {
-            window.history.pushState({ figureOS: true }, "", window.location.href);
+            window.history.pushState({ figureOS: true }, "");
         });
     } catch(err) {}
 
