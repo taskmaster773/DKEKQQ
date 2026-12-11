@@ -34,7 +34,7 @@
   /* ===== panel ===== */
   #scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .28s}
   #scrim.on{opacity:1;pointer-events:auto}
-  #panel{position:fixed;right:18px;bottom:16px;z-index:51;width:360px;max-width:calc(100vw - 36px);height:520px;max-height:calc(100vh - 40px);
+  #panel{position:fixed;right:18px;bottom:16px;z-index:51;width:380px;max-width:calc(100vw - 36px);height:600px;max-height:calc(100vh - 32px);
     background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7);
     display:flex;flex-direction:column;transform:translateY(24px) scale(.96);opacity:0;pointer-events:none;
     transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .28s}
@@ -99,7 +99,7 @@
   .fbtn{font-size:12px;font-weight:700;padding:6px 11px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:transparent;color:#fff;transition:all .15s}
   .fbtn.pri{background:#fff;color:#000;border-color:#fff}
   .fbtn:hover{opacity:.85}
-  .fempty{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px}
+  .fempty{text-align:center;color:rgba(255,255,255,.4);font-size:12.5px;padding:40px 16px}
   .badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fff;color:#000;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;vertical-align:middle}
 
   /* ===== DM view ===== */
@@ -334,7 +334,7 @@
       oks.forEach(function(f){h+=frowHTML(f,'','Tap to chat',true);});}
     if(outs.length){h+='<div class="sect">Pending</div>';
       outs.forEach(function(f){h+=frowHTML(f,'<button class="fbtn" data-act="cancel" data-k="'+esc(f._k)+'">Cancel</button>','Request sent');});}
-    if(!reqs.length&&!oks.length&&!outs.length)h='<div class="fempty">No friends yet.<br>Add someone by their username above.</div>';
+    if(!reqs.length&&!oks.length&&!outs.length)h='<div class="fempty">try adding some friends!</div>';
     $('#flist').innerHTML=h;
   }
   function frowHTML(f,acts,sub,openable){
