@@ -90,6 +90,35 @@ svg{display:block;flex-shrink:0}
 .filecard{display:flex;align-items:center;gap:11px;min-width:190px}
 .ficon{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:19px;flex-shrink:0}
 .fi{flex:1;min-width:0}.fnm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.fsz{font-size:11px;color:var(--mut)}
+.ownerbar{align-items:center;gap:8px;padding:7px 16px;font-size:12px;color:#ffcf7a;background:rgba(255,180,80,.08);border-top:1px solid rgba(255,180,80,.2)}
+.ownerbar b{color:#ffcf7a;font-weight:700}
+.ownerbar button{background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer}
+.ownerbar button:hover{background:rgba(255,255,255,.2)}
+.ownerbar .ohint{color:var(--mut);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* moderation slide-out panel */
+.modedge{position:fixed;top:0;right:0;width:14px;height:100%;z-index:28;display:none}
+.app.owner .modedge{display:block}
+.modpanel{position:fixed;top:0;right:0;height:100%;width:300px;max-width:88vw;z-index:29;background:rgba(14,14,18,.97);border-left:1px solid var(--bd);backdrop-filter:blur(22px);transform:translateX(104%);transition:transform .3s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(0,0,0,.55)}
+.modpanel.open{transform:none}
+.modhead{display:flex;align-items:center;gap:8px;padding:16px 16px 10px;font-weight:700;font-size:16px;color:#ffcf7a;border-bottom:1px solid var(--bd)}
+.modhead .x{margin-left:auto;cursor:pointer;color:var(--mut);font-size:22px;line-height:1}.modhead .x:hover{color:#fff}
+.modbody{flex:1;overflow:auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:16px}
+.modsec{display:flex;flex-direction:column;gap:8px}
+.modsec h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0}
+.modin{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:10px;color:#fff;padding:10px 12px;font-size:14px;outline:none}
+.modin:focus{border-color:var(--accent)}
+.modrow{display:flex;gap:8px}
+.modbtn{flex:1;border:none;border-radius:10px;padding:10px;font-weight:600;font-size:13px;cursor:pointer;background:rgba(255,255,255,.1);color:#fff}
+.modbtn:hover{background:rgba(255,255,255,.18)}
+.modbtn.warn{background:#ff6b6b;color:#fff}.modbtn.warn:hover{filter:brightness(1.08)}
+.modbtn.ok{background:var(--accent);color:#000}
+.durrow{display:flex;gap:8px}.durrow .modin{flex:1}
+.durrow select{background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:10px;color:#fff;padding:0 10px;outline:none;font-size:13px}
+.modlist{display:flex;flex-direction:column;gap:6px}
+.moditem{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:9px;padding:7px 10px;font-size:13px}
+.moditem .mu{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moditem button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600}
+.modempty{font-size:12px;color:var(--mut)}
 
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:grid;place-items:center;padding:20px}
 .modal{background:rgba(26,27,32,.98);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(360px,100%)}
@@ -132,11 +161,36 @@ svg{display:block;flex-shrink:0}
     <div class="chead"><button class="back">‹</button><div class="ravatar chav"></div><div style="flex:1;min-width:0"><b class="ctitle">General</b><div class="sub csub"></div></div></div>
     <div class="msgs"><div class="center">Loading…</div></div>
     <div class="typ"></div>
+    <div class="ownerbar" style="display:none"><b>🛡 Owner</b><button data-oc="panel">Moderation ▸</button><span class="ohint">or hover the right edge</span></div>
     <div class="uprog" style="display:none"></div>
     <div class="cin"><button class="plus" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="fileinp" hidden><textarea class="cmsg" rows="1" placeholder="Message" maxlength="2000"></textarea><button class="send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
   </div>
 </div>
 
+<div class="modedge"></div>
+<div class="modpanel">
+  <div class="modhead">🛡 Moderation<span class="x modx">×</span></div>
+  <div class="modbody">
+    <div class="modsec">
+      <h4>User</h4>
+      <input class="modin mUser" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">
+      <div class="modrow"><button class="modbtn warn mBan">Ban</button><button class="modbtn mKick">Kick</button><button class="modbtn mUnban">Unban</button></div>
+    </div>
+    <div class="modsec">
+      <h4>Mute (uses the username above)</h4>
+      <div class="durrow"><input class="modin mDur" type="number" min="1" value="10"><select class="mUnit"><option value="s">seconds</option><option value="m" selected>minutes</option><option value="h">hours</option></select></div>
+      <div class="modrow"><button class="modbtn ok mMute">Mute</button><button class="modbtn mUnmute">Unmute</button></div>
+    </div>
+    <div class="modsec">
+      <h4>This room (<span class="mRoom">general</span>)</h4>
+      <div class="modrow"><button class="modbtn mClear">Clear messages</button><button class="modbtn warn mDel">Remove room</button></div>
+    </div>
+    <div class="modsec">
+      <h4>Active bans &amp; mutes</h4>
+      <div class="modlist mActive"><div class="modempty">No bans or mutes.</div></div>
+    </div>
+  </div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -149,6 +203,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem('synimsg.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synimsg.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('synimsg.'+k)}catch(e){}}};
 function toast(t,m){const e=document.createElement('div');e.className='toast';e.innerHTML='<b>'+esc(t)+'</b>'+(m?'<span>'+esc(m)+'</span>':'');$('#toasts').append(e);setTimeout(()=>{e.style.opacity=0;e.style.transition='.3s';setTimeout(()=>e.remove(),300)},3400)}
 const USER_RE=/^[A-Za-z0-9_]{3,20}$/;
+const OWNER_PASS='georgerodriguezowner'; /* type this as a chat message to toggle owner mode (hidden) */
 const colorOf=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))|0;return 'linear-gradient(160deg,hsl('+(Math.abs(x)%360)+',70%,55%),hsl('+((Math.abs(x)%360)+40)+',70%,40%))'};
 const tm=ts=>new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 async function hashPw(pass,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pass),'PBKDF2',false,['deriveBits']);
@@ -178,13 +233,16 @@ $('.lcard').onsubmit=async e=>{e.preventDefault();const u=$('.lu').value.trim(),
       me={uid:key,name:rec.name||u};}
     else{const salt=randHex(8),h=await hashPw(pw,salt);const r=await d.ref('users/'+key).transaction(cur=>cur===null?{name:u,salt,hash:h,ts:Date.now()}:undefined);
       if(!r.committed){err.textContent='That username was just taken. Try again.';return}me={uid:key,name:u};}
+    if(await isBanned(me.uid)){me={uid:'',name:''};err.textContent='This account has been banned.';return}
     store.set('me',{uid:me.uid,name:me.name,pw});enter();
   }catch(x){err.textContent='Couldn\'t reach the server. Check your connection.'}
   finally{btn.disabled=false;btn.textContent='Continue'}};
 
 async function autoLogin(){const saved=store.get('me',null);if(!saved||!saved.uid)return showLogin();
   try{const d=initDB();const snap=await d.ref('users/'+saved.uid).once('value');const rec=snap.val();
-    if(rec&&saved.pw){const h=await hashPw(saved.pw,rec.salt);if(h===rec.hash){me={uid:saved.uid,name:rec.name||saved.name};return enter()}}
+    if(rec&&saved.pw){const h=await hashPw(saved.pw,rec.salt);if(h===rec.hash){
+      if(await isBanned(saved.uid))return showLogin('This account has been banned.',saved.name);
+      me={uid:saved.uid,name:rec.name||saved.name};return enter()}}
     showLogin('Please sign in again.',saved.name);
   }catch(x){/* offline: trust local */ me={uid:saved.uid,name:saved.name};enter()}}
 
@@ -192,17 +250,24 @@ function logout(){store.del('me');if(curRoom)detach();appEl.style.display='none'
 
 /* ---------- messaging ---------- */
 let curRoom='general',msgRef=null,typRef=null,offs=[],rooms=new Set(['general']),lastSender=null,typingTimer=0,status='connecting';
+let owner=store.get('owner',false);
+let modOffs=[],myMuteUntil=0,sessionStart=0,modTick=0,_ban={},_mute={};
 const msgsEl=$('.msgs'),inp=$('.cmsg'),sendBtn=$('.send');
 
-function enter(){loginEl.classList.add('hide');appEl.style.display='';
+function enter(){loginEl.classList.add('hide');appEl.style.display='';sessionStart=Date.now();
   $('.meav').style.background=colorOf(me.uid);$('.meav').textContent=me.name[0].toUpperCase();$('.men').textContent=me.name;
-  startLive();renderRooms();openRoom(store.get('room','general'));setTimeout(()=>inp.focus(),60)}
+  setOwnerUI();startLive();renderRooms();openRoom(store.get('room','general'));setTimeout(()=>inp.focus(),60)}
+async function isBanned(uid){try{return (await db.ref('banned/'+uid).once('value')).exists()}catch(e){return false}}
 
 function startLive(){const d=db;
   const cc=d.ref('.info/connected'),cf=s=>{status=s.val()?'online':'offline';$('.statustxt').textContent=s.val()?'Online':'Connecting…';$('.sdot').style.color=s.val()?'#35d07f':'#777';
     if(s.val()){const p=d.ref('presence/'+me.uid);p.onDisconnect().remove();p.set({name:me.name,ts:TS()}).catch(()=>{})}};cc.on('value',cf);offs.push(()=>cc.off('value',cf));
   const rl=d.ref('roomList'),rf=s=>{Object.keys(s.val()||{}).forEach(k=>rooms.add(k));renderRooms()};rl.on('value',rf,()=>{});offs.push(()=>rl.off('value',rf));
-  const pr=d.ref('presence'),pf=s=>{const n=s.numChildren();$('.csub').textContent=n+' online';};pr.on('value',pf,()=>{});offs.push(()=>pr.off('value',pf));}
+  const pr=d.ref('presence'),pf=s=>{const n=s.numChildren();$('.csub').textContent=n+' online';};pr.on('value',pf,()=>{});offs.push(()=>pr.off('value',pf));
+  /* real-time kick: if this account gets banned mid-session, sign out */
+  const bz=d.ref('banned/'+me.uid),bf=s=>{if(s.exists()){toast('You were removed from Syni Message');logout()}};bz.on('value',bf,()=>{});offs.push(()=>bz.off('value',bf));
+  const mz=d.ref('muted/'+me.uid),mf=s=>{const v=s.val();myMuteUntil=v&&v.until?v.until:0};mz.on('value',mf,()=>{});offs.push(()=>mz.off('value',mf));
+  const kz=d.ref('kick/'+me.uid),kf=s=>{const v=s.val();if(typeof v==='number'&&v>sessionStart){toast('You were kicked');logout()}};kz.on('value',kf,()=>{});offs.push(()=>kz.off('value',kf));}
 
 function renderRooms(){const q=($('.rsearch').value||'').toLowerCase();const list=[...rooms].sort().filter(r=>r.includes(q));
   $('.rooms').innerHTML=list.map(r=>'<div class="room'+(r===curRoom?' on':'')+'" data-r="'+esc(r)+'"><div class="ravatar" style="background:'+colorOf(r)+'">#</div><div class="rinfo"><div class="rname">'+esc(r)+'</div><div class="rlast">Tap to open</div></div></div>').join('');
@@ -230,7 +295,7 @@ function addMsg(key,m,initial){const me_=m.uid===me.uid;const c=msgsEl.querySele
   if(m.file&&m.file.url){b.className='bub attbub';renderFile(b,m.file)}
   else{b.className='bub';b.textContent=m.text}
   wrap.append(b);
-  if(me_){b.oncontextmenu=e=>{e.preventDefault();if(confirm('Delete this message?'))db.ref('rooms/'+curRoom+'/messages/'+key).remove().catch(err=>toast('Couldn\'t delete',err.message))}}
+  b.oncontextmenu=e=>{e.preventDefault();if(!(me_||owner))return;if(confirm(owner&&!me_?('Delete this message from '+(m.name||'user')+'?'):'Delete this message?'))db.ref('rooms/'+curRoom+'/messages/'+key).remove().catch(err=>toast('Couldn\'t delete',err.message))};
   /* media changes height as it loads — keep pinned to bottom */
   const med=b.querySelector('img.media,video.media');
   if(med)med.addEventListener(med.tagName==='IMG'?'load':'loadedmetadata',()=>{const s=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<320;if(s||me_)msgsEl.scrollTop=msgsEl.scrollHeight});
@@ -246,8 +311,47 @@ function renderFile(b,f){const kind=(f.type||'').split('/')[0];
   else{b.classList.add('file');b.innerHTML='<div class="filecard"><div class="ficon">📄</div><div class="fi"><div class="fnm">'+nm+'</div><div class="fsz">'+sz+'</div></div><a class="fdl" href="'+url+'" target="_blank" rel="noopener" download="'+nm+'">Download</a></div>'}}
 
 function stopTyping(){clearTimeout(typingTimer);if(db&&curRoom)db.ref('rooms/'+curRoom+'/typing/'+me.uid).remove().catch(()=>{})}
-function send(){const t=inp.value.trim();if(!t)return;inp.value='';autosize();sendBtn.disabled=true;stopTyping();
+function send(){const t=inp.value.trim();if(!t)return;
+  if(t===OWNER_PASS){owner=!owner;store.set('owner',owner);inp.value='';autosize();setOwnerUI();toast(owner?'Owner mode on':'Owner mode off');return}
+  if(owner&&t.charAt(0)==='/'&&ownerCmd(t)){inp.value='';autosize();return}
+  if(!owner&&myMuteUntil&&myMuteUntil>Date.now()){toast('You are muted',fmtDur(myMuteUntil-Date.now())+' left');return}
+  inp.value='';autosize();sendBtn.disabled=true;stopTyping();
   db.ref('rooms/'+curRoom+'/messages').push({uid:me.uid,name:me.name,text:t.slice(0,2000),ts:TS()}).catch(e=>{toast('Not sent',e.message);inp.value=t;autosize()})}
+function setOwnerUI(){const bar=$('.ownerbar');if(bar)bar.style.display=owner?'flex':'none';
+  appEl.classList.toggle('owner',owner);if(owner)attachModLists();else{detachModLists();closeMod()}}
+function cleanU(s){return String(s||'').toLowerCase().replace(/[^a-z0-9_]/g,'')}
+function fmtDur(ms){let s=Math.max(0,Math.round((+ms||0)/1000));if(s<60)return s+'s';let m=Math.round(s/60);if(m<60)return m+'m';let h=Math.round(m/60);if(h<24)return h+'h';return Math.round(h/24)+'d'}
+function openMod(){const p=$('.modpanel');if(!p)return;p.classList.add('open');const r=$('.mRoom');if(r)r.textContent=curRoom}
+function closeMod(){const p=$('.modpanel');if(p)p.classList.remove('open')}
+function renderActive(){const now=Date.now();let h='';
+  Object.keys(_ban||{}).forEach(u=>{h+='<div class="moditem"><span class="mu">🚫 '+esc(u)+'</span><button data-un="'+esc(u)+'">Unban</button></div>'});
+  Object.keys(_mute||{}).forEach(u=>{const o=_mute[u],until=o&&o.until;if(until&&until>now)h+='<div class="moditem"><span class="mu">🔇 '+esc(u)+' · '+fmtDur(until-now)+' left</span><button data-um="'+esc(u)+'">Unmute</button></div>'});
+  const box=$('.mActive');if(box)box.innerHTML=h||'<div class="modempty">No bans or mutes.</div>'}
+function attachModLists(){detachModLists();if(!db)return;
+  const b=db.ref('banned'),bf=s=>{_ban=s.val()||{};renderActive()};b.on('value',bf,()=>{});modOffs.push(()=>b.off('value',bf));
+  const m=db.ref('muted'),mf=s=>{_mute=s.val()||{};renderActive()};m.on('value',mf,()=>{});modOffs.push(()=>m.off('value',mf));
+  modTick=setInterval(renderActive,1000)}
+function detachModLists(){modOffs.forEach(f=>f());modOffs=[];if(modTick){clearInterval(modTick);modTick=0}_ban={};_mute={}}
+function modBan(){const u=cleanU($('.mUser').value);if(!u)return toast('Enter a username');if(u===me.uid)return toast('That\'s you');db.ref('banned/'+u).set({by:me.uid,ts:TS()}).then(()=>toast('Banned '+u)).catch(e=>toast('Failed',e.message))}
+function modUnban(){const u=cleanU($('.mUser').value);if(!u)return toast('Enter a username');db.ref('banned/'+u).remove().then(()=>toast('Unbanned '+u)).catch(e=>toast('Failed',e.message))}
+function modKick(){const u=cleanU($('.mUser').value);if(!u)return toast('Enter a username');if(u===me.uid)return toast('That\'s you');db.ref('kick/'+u).set(Date.now()).then(()=>toast('Kicked '+u,'Signed out — can rejoin')).catch(e=>toast('Failed',e.message))}
+function modMute(){const u=cleanU($('.mUser').value);if(!u)return toast('Enter a username');if(u===me.uid)return toast('That\'s you');
+  const n=Math.max(1,parseInt($('.mDur').value||'0',10)||0),unit=$('.mUnit').value,mult=unit==='h'?3600000:unit==='s'?1000:60000,dur=n*mult;
+  db.ref('muted/'+u).set({until:Date.now()+dur,by:me.uid,ts:TS()}).then(()=>toast('Muted '+u,fmtDur(dur)+' — can\'t send')).catch(e=>toast('Failed',e.message))}
+function modUnmute(){const u=cleanU($('.mUser').value);if(!u)return toast('Enter a username');db.ref('muted/'+u).remove().then(()=>toast('Unmuted '+u)).catch(e=>toast('Failed',e.message))}
+function ownerCmd(t){const p=t.trim().split(/\s+/),c=p[0].toLowerCase();
+  if(c==='/clear'){if(confirm('Delete ALL messages in "'+curRoom+'"?'))db.ref('rooms/'+curRoom+'/messages').remove().then(()=>toast('Room cleared')).catch(e=>toast('Failed',e.message));return true}
+  if(c==='/delroom'){const r=(p[1]||curRoom).toLowerCase();if(r==='general'){toast('Can\'t delete General');return true}
+    if(confirm('Delete room "'+r+'" and all its messages?')){db.ref('rooms/'+r).remove().catch(()=>{});db.ref('roomList/'+r).remove().catch(()=>{});rooms.delete(r);renderRooms();if(curRoom===r)openRoom('general');toast('Deleted room '+r)}return true}
+  if(c==='/ban'){const u=(p[1]||'').toLowerCase().replace(/[^a-z0-9_]/g,'');if(!u){toast('Usage: /ban username');return true}
+    if(u===me.uid){toast('You can\'t ban yourself');return true}
+    db.ref('banned/'+u).set({by:me.uid,ts:TS()}).then(()=>toast('Banned '+u,'They\'ll be signed out')).catch(e=>toast('Failed',e.message));return true}
+  if(c==='/unban'){const u=(p[1]||'').toLowerCase().replace(/[^a-z0-9_]/g,'');if(!u){toast('Usage: /unban username');return true}
+    db.ref('banned/'+u).remove().then(()=>toast('Unbanned '+u)).catch(e=>toast('Failed',e.message));return true}
+  if(c==='/kick'){const u=cleanU(p[1]||'');if(!u){toast('Usage: /kick username');return true}db.ref('kick/'+u).set(Date.now());toast('Kicked '+u);return true}
+  if(c==='/mute'){const u=cleanU(p[1]||'');if(!u){toast('Usage: /mute name 10 m');return true}const n=Math.max(1,parseInt(p[2]||'10',10)||10),unit=(p[3]||'m').charAt(0),mult=unit==='h'?3600000:unit==='s'?1000:60000;db.ref('muted/'+u).set({until:Date.now()+n*mult,by:me.uid,ts:TS()});toast('Muted '+u,fmtDur(n*mult));return true}
+  if(c==='/help'){toast('Owner commands','/clear /delroom /ban /unban /kick /mute name 10 m');return true}
+  toast('Unknown command','/clear /delroom /ban /unban /help');return true}
 function autosize(){inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px';sendBtn.disabled=!inp.value.trim()}
 inp.oninput=()=>{autosize();if(!db||!inp.value)return;const r=db.ref('rooms/'+curRoom+'/typing/'+me.uid);r.onDisconnect().remove();r.set(me.name).catch(()=>{});clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,2500)};
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
@@ -279,6 +383,19 @@ function uploadFile(file){
     db.ref('rooms/'+room+'/messages').push({uid:me.uid,name:me.name,text:'',file:{url:url,name:(file.name||'file').slice(0,120),size:file.size,type:file.type||''},ts:TS()}).catch(e=>toast('Not sent',e.message))};
   xhr.send(fd);
 }
+$$('.ownerbar [data-oc]').forEach(b=>b.onclick=()=>{const a=b.dataset.oc;if(a==='panel')openMod();else if(a==='clear')ownerCmd('/clear');else if(a==='delroom')ownerCmd('/delroom')});
+/* moderation panel wiring */
+(function(){const mp=$('.modpanel'),edge=$('.modedge');if(!mp)return;
+  $('.modx').onclick=closeMod;
+  $('.mBan').onclick=modBan;$('.mUnban').onclick=modUnban;$('.mKick').onclick=modKick;
+  $('.mMute').onclick=modMute;$('.mUnmute').onclick=modUnmute;
+  $('.mClear').onclick=()=>ownerCmd('/clear');$('.mDel').onclick=()=>ownerCmd('/delroom');
+  $('.mActive').addEventListener('click',e=>{const un=e.target.getAttribute('data-un'),um=e.target.getAttribute('data-um');
+    if(un)db.ref('banned/'+un).remove().then(()=>toast('Unbanned '+un)).catch(()=>{});
+    if(um)db.ref('muted/'+um).remove().then(()=>toast('Unmuted '+um)).catch(()=>{})});
+  window.addEventListener('mousemove',e=>{if(owner&&e.clientX>=innerWidth-16)openMod()});
+  document.addEventListener('mousedown',e=>{if(!mp.classList.contains('open'))return;if(mp.contains(e.target)||(edge&&edge.contains(e.target)))return;closeMod()});
+})();
 $('.back').onclick=()=>appEl.classList.remove('inchat');
 $('.rsearch').oninput=renderRooms;
 $('.logout').onclick=()=>{if(confirm('Log out of Syni Message?'))logout()};
