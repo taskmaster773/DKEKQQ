@@ -73,6 +73,23 @@ svg{display:block;flex-shrink:0}
 .cin textarea:focus{border-color:var(--accent)}
 .send{width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#000;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
 .send:disabled{opacity:.4;cursor:default}.send svg{width:18px;height:18px}
+.plus{width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:var(--accent);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.plus:hover{background:rgba(255,255,255,.18)}.plus svg{width:20px;height:20px}.plus:disabled{opacity:.5;cursor:default}
+.uprog{align-items:center;gap:10px;padding:6px 16px 8px;font-size:12px;color:var(--mut)}
+.uprog .bar{flex:1;height:4px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+.uprog .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.uprog .ucancel{background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px;padding:0 2px}.uprog .ucancel:hover{color:#ff6b6b}
+.uprog .nm{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub.attbub{background:rgba(255,255,255,.08)!important;color:var(--tx)!important;padding:5px}
+.media{max-width:min(280px,62vw);max-height:320px;width:auto;border-radius:14px;display:block;background:#000}
+.mcap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 7px 2px;font-size:11px;color:var(--mut)}
+.mcap .mn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcap a,.fdl{color:var(--accent);text-decoration:none;font-weight:600;flex-shrink:0}
+.mcap a:hover,.fdl:hover{text-decoration:underline}
+.bub.attbub.file{padding:10px 12px}
+.filecard{display:flex;align-items:center;gap:11px;min-width:190px}
+.ficon{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.fi{flex:1;min-width:0}.fnm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.fsz{font-size:11px;color:var(--mut)}
 
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:grid;place-items:center;padding:20px}
 .modal{background:rgba(26,27,32,.98);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(360px,100%)}
@@ -115,7 +132,8 @@ svg{display:block;flex-shrink:0}
     <div class="chead"><button class="back">‹</button><div class="ravatar chav"></div><div style="flex:1;min-width:0"><b class="ctitle">General</b><div class="sub csub"></div></div></div>
     <div class="msgs"><div class="center">Loading…</div></div>
     <div class="typ"></div>
-    <div class="cin"><textarea class="cmsg" rows="1" placeholder="Message" maxlength="2000"></textarea><button class="send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <div class="uprog" style="display:none"></div>
+    <div class="cin"><button class="plus" title="Send a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" class="fileinp" hidden><textarea class="cmsg" rows="1" placeholder="Message" maxlength="2000"></textarea><button class="send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
   </div>
 </div>
 
@@ -139,6 +157,11 @@ const randHex=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [..
 
 let fbApp=null,db=null;
 function initDB(){if(!db){fbApp=firebase.initializeApp(FB,'synimsg');db=fbApp.database()}return db}
+/* ▼▼ File uploads use Cloudinary — free, no credit card. Fill in these two (see the setup note). ▼▼ */
+const CLOUD_NAME='ejkgdjjk';        /* Cloudinary dashboard → "Cloud name" */
+const UPLOAD_PRESET='SYNIV4';  /* Settings → Upload → an UNSIGNED upload preset */
+const MAX_FILE=100*1024*1024; /* 100 MB */
+function fmtSize(n){n=+n||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(0)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 
 /* ---------- auth ---------- */
@@ -203,10 +226,24 @@ function addMsg(key,m,initial){const me_=m.uid===me.uid;const c=msgsEl.querySele
     if(!me_){const w=document.createElement('div');w.className='who';w.textContent=m.name||'Anon';w.style.color='';msgsEl.append(w)}
     msgsEl.append(wrap)}
   wrap.dataset.ts=typeof m.ts==='number'?m.ts:Date.now();
-  const b=document.createElement('div');b.className='bub';b.textContent=m.text;b.dataset.k=key;wrap.append(b);
+  const b=document.createElement('div');b.dataset.k=key;
+  if(m.file&&m.file.url){b.className='bub attbub';renderFile(b,m.file)}
+  else{b.className='bub';b.textContent=m.text}
+  wrap.append(b);
   if(me_){b.oncontextmenu=e=>{e.preventDefault();if(confirm('Delete this message?'))db.ref('rooms/'+curRoom+'/messages/'+key).remove().catch(err=>toast('Couldn\'t delete',err.message))}}
+  /* media changes height as it loads — keep pinned to bottom */
+  const med=b.querySelector('img.media,video.media');
+  if(med)med.addEventListener(med.tagName==='IMG'?'load':'loadedmetadata',()=>{const s=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<320;if(s||me_)msgsEl.scrollTop=msgsEl.scrollHeight});
   const stick=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<120;
   if(stick||me_||initial)msgsEl.scrollTop=msgsEl.scrollHeight}
+
+function renderFile(b,f){const kind=(f.type||'').split('/')[0];
+  const nm=esc(f.name||'file'),url=esc(f.url),sz=fmtSize(f.size);
+  const cap='<div class="mcap"><span class="mn">'+nm+' · '+sz+'</span><a href="'+url+'" target="_blank" rel="noopener" download="'+nm+'">Download</a></div>';
+  if(kind==='image')b.innerHTML='<img class="media" src="'+url+'" loading="lazy" alt="'+nm+'">'+cap;
+  else if(kind==='video')b.innerHTML='<video class="media" src="'+url+'" controls preload="metadata"></video>'+cap;
+  else if(kind==='audio'){b.classList.add('file');b.innerHTML='<audio src="'+url+'" controls style="max-width:240px;width:100%"></audio>'+cap}
+  else{b.classList.add('file');b.innerHTML='<div class="filecard"><div class="ficon">📄</div><div class="fi"><div class="fnm">'+nm+'</div><div class="fsz">'+sz+'</div></div><a class="fdl" href="'+url+'" target="_blank" rel="noopener" download="'+nm+'">Download</a></div>'}}
 
 function stopTyping(){clearTimeout(typingTimer);if(db&&curRoom)db.ref('rooms/'+curRoom+'/typing/'+me.uid).remove().catch(()=>{})}
 function send(){const t=inp.value.trim();if(!t)return;inp.value='';autosize();sendBtn.disabled=true;stopTyping();
@@ -215,6 +252,33 @@ function autosize(){inp.style.height='auto';inp.style.height=Math.min(120,inp.sc
 inp.oninput=()=>{autosize();if(!db||!inp.value)return;const r=db.ref('rooms/'+curRoom+'/typing/'+me.uid);r.onDisconnect().remove();r.set(me.name).catch(()=>{});clearTimeout(typingTimer);typingTimer=setTimeout(stopTyping,2500)};
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 sendBtn.onclick=send;
+
+/* ---------- file sending (+) ---------- */
+const plusBtn=$('.plus'),fileInp=$('.fileinp'),uprog=$('.uprog');
+plusBtn.onclick=()=>{if(plusBtn.disabled)return;fileInp.value='';fileInp.click()};
+fileInp.onchange=()=>{const f=fileInp.files&&fileInp.files[0];if(f)uploadFile(f)};
+function uploadFile(file){
+  if(CLOUD_NAME==='YOUR_CLOUD_NAME'||UPLOAD_PRESET==='YOUR_UPLOAD_PRESET'){toast('File sharing not set up yet','Add your Cloudinary cloud name + upload preset in the code');return}
+  if(file.size>MAX_FILE){toast('That file is too large','Max is '+fmtSize(MAX_FILE));return}
+  const room=curRoom;
+  const fd=new FormData();fd.append('file',file);fd.append('upload_preset',UPLOAD_PRESET);
+  const xhr=new XMLHttpRequest();
+  xhr.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/auto/upload');
+  plusBtn.disabled=true;uprog.style.display='flex';
+  uprog.innerHTML='<span class="nm">Uploading '+esc(file.name||'file')+'</span><div class="bar"><i></i></div><span class="pct">0%</span><button class="ucancel" title="Cancel">✕</button>';
+  const bar=uprog.querySelector('i'),pct=uprog.querySelector('.pct');
+  uprog.querySelector('.ucancel').onclick=()=>{try{xhr.abort()}catch(e){}};
+  const done=()=>{plusBtn.disabled=false;uprog.style.display='none';uprog.innerHTML=''};
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);bar.style.width=p+'%';pct.textContent=p+'%'}};
+  xhr.onerror=()=>{done();toast('Upload failed','Check your connection')};
+  xhr.onabort=()=>{done();toast('Upload canceled')};
+  xhr.onload=()=>{done();
+    if(xhr.status<200||xhr.status>=300){let m='';try{m=JSON.parse(xhr.responseText).error.message}catch(e){}toast('Upload failed',m||('Error '+xhr.status));return}
+    let r;try{r=JSON.parse(xhr.responseText)}catch(e){toast('Upload failed','Bad response');return}
+    const url=r.secure_url||r.url;if(!url){toast('Uploaded, but no link came back');return}
+    db.ref('rooms/'+room+'/messages').push({uid:me.uid,name:me.name,text:'',file:{url:url,name:(file.name||'file').slice(0,120),size:file.size,type:file.type||''},ts:TS()}).catch(e=>toast('Not sent',e.message))};
+  xhr.send(fd);
+}
 $('.back').onclick=()=>appEl.classList.remove('inchat');
 $('.rsearch').oninput=renderRooms;
 $('.logout').onclick=()=>{if(confirm('Log out of Syni Message?'))logout()};
