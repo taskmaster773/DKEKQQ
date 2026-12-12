@@ -66,6 +66,7 @@ input[type=range]{accent-color:var(--accent)}
   <div class="mtop">
     <div class="msearchwrap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg><input class="msearch" placeholder="Search Audius for songs or artists" spellcheck="false"></div>
     <button class="btn mtrend">Trending</button>
+    <button class="btn mpicked">Picked songs</button>
     <button class="ib madd" title="Add a file from this device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <input type="file" accept="audio/*" multiple hidden>
   </div>
@@ -93,7 +94,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rand=n=>Math.floor(Math.random()*n);
 const store={get(k,d){try{const v=localStorage.getItem('synimusic.'+k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('synimusic.'+k,JSON.stringify(v))}catch(e){}}};
 /* ▼▼ Paste your logo image link between the quotes. Leave empty for the default triangle. ▼▼ */
-const LOGO_URL='https://cdn.jsdelivr.net/gh/taskmaster773/axiom@main/Minimalist%20Three-Square%20Geometric%20Logo.png';
+const LOGO_URL='';
+/* ▼▼ YOUR OWN SONGS — shown under the "Picked songs" tab.
+   Add each as {title, artist, url, cover}. url = a direct link to an .mp3
+   (e.g. a raw GitHub or jsDelivr file). cover is an optional image link. ▼▼ */
+const PICKED_SONGS=[
+  // {title:'My Song', artist:'Me', url:'https://cdn.jsdelivr.net/gh/taskmaster773/REPO@main/songs/song.mp3', cover:''},
+];
 $('#logoSlot').innerHTML=LOGO_URL?'<img src="'+LOGO_URL.replace(/"/g,'%22')+'" alt="" style="width:24px;height:24px;border-radius:5px;object-fit:cover;display:block">':'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M12 10l3.6 6.5H8.4z"/></svg>';
 const svgIcon={play:'<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',pause:'<rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/>',music:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 16V8l6-1.5v8"/><circle cx="8.5" cy="16" r="1.6"/><circle cx="14.5" cy="14.5" r="1.6"/>'};
 const svg=(n,s=16)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+svgIcon[n]+'</svg>';
@@ -161,7 +168,12 @@ function toast(title,msg){const t=document.createElement('div');t.className='toa
 
   si.oninput=()=>{clearTimeout(searchT);const v=si.value.trim();if(!v){searchT=setTimeout(trending,10);return}searchT=setTimeout(()=>search(v),450)};
   si.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(searchT);const v=si.value.trim();v?search(v):trending()}};
+  function picked(){++tok;si.value='';res.scrollTop=0;
+    results=(PICKED_SONGS||[]).map((s,i)=>({id:'p'+i,title:s.title||('Track '+(i+1)),artist:s.artist||'Picked',art:s.cover||s.art||'',dur:0,src:s.url||s.src||'',own:true}));
+    if(!results.length){res.innerHTML='<div class="cempty">No picked songs yet.<br><span class="small">Add your MP3 links to the PICKED_SONGS list near the top of this file.</span></div>';return}
+    renderResults('Picked songs')}
   $('.mtrend').onclick=()=>{si.value='';trending()};
+  $('.mpicked').onclick=picked;
   $('.madd').onclick=()=>fin.click();
   fin.onchange=()=>{const added=[...fin.files].map(f=>({id:'f'+Math.random().toString(36).slice(2),title:f.name.replace(/\.[^.]+$/,''),artist:'From this device',art:'',dur:0,src:URL.createObjectURL(f),own:true}));fin.value='';if(!added.length)return;results=added;renderResults('Your files');queue=results;play(0)};
 
